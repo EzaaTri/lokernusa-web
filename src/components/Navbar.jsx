@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Bookmark, Briefcase, Building2, FileText, LogOut, Menu, ShieldCheck, User, Users, X } from 'lucide-react'
 import { getRoleLabel, useAuth } from '../context/AuthContext'
+import NotificationBell from './NotificationBell'
 
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -101,6 +102,7 @@ function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {isAuthenticated ? (
             <>
+              <NotificationBell />
               <Link
                 to="/profil"
                 className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 transition hover:border-blue-200 hover:bg-blue-50/50"
@@ -151,14 +153,17 @@ function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 md:hidden"
-          aria-label="Toggle menu"
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {isAuthenticated ? <NotificationBell /> : null}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+            aria-label="Toggle menu"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {menuOpen ? (
@@ -217,6 +222,13 @@ function Navbar() {
             ) : null}
             {isAuthenticated ? (
               <>
+                <NavLink
+                  to="/notifikasi"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Notifikasi
+                </NavLink>
                 <NavLink
                   to="/profil"
                   className={navLinkClass}
