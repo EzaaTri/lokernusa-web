@@ -24,12 +24,33 @@ export const SORT_OPTIONS = [
   { value: 'deadline_soon', label: 'Batas Lamaran Terdekat' },
 ]
 
+export const POSTED_WITHIN_OPTIONS = [
+  { value: '24h', label: '24 Jam Terakhir' },
+  { value: '7d', label: '7 Hari Terakhir' },
+  { value: '30d', label: '30 Hari Terakhir' },
+]
+
+export const SALARY_PRESET_OPTIONS = [
+  { value: '5000000', label: 'Min. 5 jt' },
+  { value: '10000000', label: 'Min. 10 jt' },
+  { value: '15000000', label: 'Min. 15 jt' },
+  { value: '20000000', label: 'Min. 20 jt' },
+]
+
 export function getEmploymentTypeLabel(value) {
   return EMPLOYMENT_TYPE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
 }
 
 export function getWorkModeLabel(value) {
   return WORK_MODE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
+}
+
+export function getPostedWithinLabel(value) {
+  return POSTED_WITHIN_OPTIONS.find((item) => item.value === value)?.label || value || ''
+}
+
+export function getSortLabel(value) {
+  return SORT_OPTIONS.find((item) => item.value === value)?.label || value || ''
 }
 
 export function getJobStatusMeta(status) {

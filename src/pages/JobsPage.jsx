@@ -12,8 +12,12 @@ function JobsPage() {
     loading,
     error,
     hasActiveFilter,
+    advancedFilterCount,
+    activeFilterChips,
     applyParams,
     handleFilterChange,
+    handleApplySalaryPreset,
+    handleRemoveFilter,
     handleSearchSubmit,
     handleReset,
   } = useJobsFilter()
@@ -23,7 +27,7 @@ function JobsPage() {
       <div className="mb-8">
         <h1 className="page-title">Eksplorasi Lowongan Pekerjaan</h1>
         <p className="page-subtitle">
-          Temukan peluang karier yang sesuai dengan keahlian, lokasi, dan sistem kerja pilihan Anda.
+          Temukan peluang karier yang sesuai dengan keahlian, lokasi, gaji, dan sistem kerja pilihan Anda.
         </p>
       </div>
 
@@ -31,7 +35,11 @@ function JobsPage() {
         filters={filters}
         categories={categories}
         hasActiveFilter={hasActiveFilter}
+        advancedFilterCount={advancedFilterCount}
+        activeFilterChips={activeFilterChips}
         onChange={handleFilterChange}
+        onApplySalaryPreset={handleApplySalaryPreset}
+        onRemoveFilter={handleRemoveFilter}
         onSubmit={handleSearchSubmit}
         onReset={handleReset}
       />
