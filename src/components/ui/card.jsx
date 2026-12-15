@@ -5,7 +5,7 @@ function Card({ className, ...props }) {
     <div
       data-slot="card"
       className={cn(
-        'flex flex-col gap-5 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-xs',
+        'flex flex-col gap-5 rounded-lg border border-border bg-card p-5 text-card-foreground shadow-stripe-sm',
         className
       )}
       {...props}
@@ -27,7 +27,7 @@ function CardTitle({ className, ...props }) {
   return (
     <h3
       data-slot="card-title"
-      className={cn('font-display text-xl font-bold tracking-tight text-foreground', className)}
+      className={cn('font-display text-base font-semibold tracking-tight text-foreground', className)}
       {...props}
     />
   )
@@ -47,7 +47,7 @@ function CardContent({ className, ...props }) {
   return (
     <div
       data-slot="card-content"
-      className={cn('flex flex-col gap-4', className)}
+      className={cn('flex flex-col gap-3.5', className)}
       {...props}
     />
   )
@@ -57,7 +57,7 @@ function CardFooter({ className, ...props }) {
   return (
     <div
       data-slot="card-footer"
-      className={cn('flex items-center gap-3 pt-2', className)}
+      className={cn('flex items-center gap-3', className)}
       {...props}
     />
   )

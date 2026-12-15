@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import Footer from './components/Footer'
 import GuestRoute from './components/GuestRoute'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -37,10 +38,11 @@ function App() {
   return (
     <AuthProvider>
       <NotificationProvider>
-        <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="flex min-h-screen flex-col bg-background text-foreground">
           <Navbar />
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
+          <div className="flex-1">
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
           <Route path="/perusahaan/:slug" element={<CompanyPublicProfilePage />} />
@@ -168,6 +170,8 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
+          </div>
+          <Footer />
         </div>
       </NotificationProvider>
     </AuthProvider>

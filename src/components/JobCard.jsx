@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Briefcase, Calendar, CheckCircle2, MapPin, Wallet } from 'lucide-react'
+import { ArrowUpRight, Calendar, CheckCircle2, MapPin, Wallet } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 import {
   formatIndonesianDate,
   formatSalaryRange,
   getCompanyInitials,
   getEmploymentTypeLabel,
   getWorkModeLabel,
-} from '../utils/jobFormatters'
+} from '@/utils/jobFormatters'
 import BookmarkButton from './BookmarkButton'
 
 function JobCard({ job }) {
@@ -14,62 +17,80 @@ function JobCard({ job }) {
   const category = job?.category
 
   return (
-    <Link to={`/lowongan/${job.slug}`} className="group ui-card-interactive">
-      <div>
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            {company?.logo_url ? (
-              <img src={company.logo_url} alt={company.name} className="company-logo-img h-12 w-12" />
-            ) : (
-              <div className="company-logo-fallback h-12 w-12 text-sm">
-                {getCompanyInitials(company?.name)}
-              </div>
-            )}
+    <Link to={`/lowongan/${job.slug}`} className="group block h-full">
+      <Card className="h-full justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-stripe-md">
+        <div className="flex flex-col gap-4">
+          <CardHeader className="gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                {company?.logo_url ? (
+                  <img
+                    src={company.logo_url}
+                    alt={company.name}
+                    className="size-11 shrink-0 rounded-md border border-border bg-background object-contain p-1"
+                  />
+                ) : (
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-md border border-primary/15 bg-primary-soft text-xs font-semibold text-primary-deep">
+                    {getCompanyInitials(company?.name)}
+                  </div>
+                )}
 
-            <div className="min-w-0 flex-1">
-              <h3 className="line-clamp-2 text-base font-semibold text-slate-900 transition group-hover:text-blue-600">
-                {job.title}
-              </h3>
-              <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                <span className="truncate">{company?.name || 'Perusahaan'}</span>
-                {company?.is_verified ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-600" title="Perusahaan Terverifikasi" />
-                ) : null}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <CardTitle className="line-clamp-2 leading-snug text-foreground transition-colors group-hover:text-primary">
+                    {job.title}
+                  </CardTitle>
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <span className="truncate">{company?.name || 'Perusahaan'}</span>
+                    {company?.is_verified ? (
+                      <CheckCircle2
+                        className="size-3.5 shrink-0 text-primary"
+                        title="Perusahaan Terverifikasi"
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              <BookmarkButton slug={job.slug} initialSaved={job.is_saved} variant="icon" />
+            </div>
+          </CardHeader>
+
+          <CardContent className="gap-3.5">
+            <div className="flex flex-wrap gap-1.5">
+              {category?.name ? <Badge variant="indigo">{category.name}</Badge> : null}
+              <Badge variant="secondary">{getEmploymentTypeLabel(job.employment_type)}</Badge>
+              <Badge variant="outline">{getWorkModeLabel(job.work_mode)}</Badge>
+            </div>
+
+            <div className="flex flex-col gap-1.5 text-sm text-body-ink">
+              <div className="flex items-center gap-2">
+                <MapPin className="size-4 shrink-0 text-muted-foreground" />
+                <span className="truncate">{job.location}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Wallet className="size-4 shrink-0 text-muted-foreground" />
+                <span className="tabular-figures font-semibold text-foreground">
+                  {formatSalaryRange(job)}
+                </span>
               </div>
             </div>
-          </div>
-
-          <BookmarkButton slug={job.slug} initialSaved={job.is_saved} variant="icon" />
+          </CardContent>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {category?.name ? <span className="ui-badge-blue">{category.name}</span> : null}
-          <span className="ui-badge-slate">{getEmploymentTypeLabel(job.employment_type)}</span>
-          <span className="ui-badge-emerald">{getWorkModeLabel(job.work_mode)}</span>
+        <div className="flex flex-col gap-3">
+          <Separator />
+          <CardFooter className="justify-between text-xs text-muted-foreground">
+            <span className="tabular-figures inline-flex items-center gap-1.5">
+              <Calendar className="size-3.5" />
+              Batas: {formatIndonesianDate(job.deadline)}
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-primary group-hover:text-primary-deep">
+              <span>Lihat Detail</span>
+              <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
+          </CardFooter>
         </div>
-
-        <div className="mt-4 space-y-2 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="truncate">{job.location}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="font-medium text-slate-800">{formatSalaryRange(job)}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <Calendar className="h-3.5 w-3.5 text-slate-400" />
-          Batas: {formatIndonesianDate(job.deadline)}
-        </span>
-        <span className="inline-flex items-center gap-1 font-semibold text-blue-600 group-hover:underline">
-          <Briefcase className="h-3.5 w-3.5" />
-          Lihat Detail
-        </span>
-      </div>
+      </Card>
     </Link>
   )
 }

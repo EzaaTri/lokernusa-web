@@ -1,7 +1,21 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Bookmark, Briefcase, Building2, FileText, LogOut, Menu, ShieldCheck, User, Users, X } from 'lucide-react'
-import { getRoleLabel, useAuth } from '../context/AuthContext'
+import {
+  Bookmark,
+  Briefcase,
+  Building2,
+  FileText,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  User,
+  Users,
+  X,
+} from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { getRoleLabel, useAuth } from '@/context/AuthContext'
+import { cn } from '@/lib/utils'
 import NotificationBell from './NotificationBell'
 
 function Navbar() {
@@ -19,11 +33,12 @@ function Navbar() {
   }
 
   const navLinkClass = ({ isActive }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition ${
+    cn(
+      'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
       isActive
-        ? 'bg-blue-50 text-blue-700'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-    }`
+        ? 'bg-primary-soft text-primary-deep'
+        : 'text-body-ink hover:bg-canvas-soft hover:text-primary'
+    )
 
   const initials = user?.name
     ? user.name
@@ -34,18 +49,18 @@ function Navbar() {
     : 'LN'
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-            <Briefcase className="h-5 w-5" />
+          <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-deep text-primary-foreground shadow-stripe-sm">
+            <Briefcase className="size-4" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-slate-900">
-            Loker<span className="text-blue-600">Nusa</span>
+          <span className="font-display text-xl font-bold tracking-tight text-foreground">
+            Loker<span className="text-primary">Nusa</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
           <NavLink to="/" end className={navLinkClass}>
             Beranda
           </NavLink>
@@ -55,100 +70,87 @@ function Navbar() {
           {isAuthenticated && user?.role === 'pelamar' ? (
             <>
               <NavLink to="/lamaran-saya" className={navLinkClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <FileText className="h-4 w-4" />
-                  Lamaran Saya
-                </span>
+                <FileText className="size-4" />
+                <span>Lamaran</span>
               </NavLink>
               <NavLink to="/lowongan-tersimpan" className={navLinkClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Bookmark className="h-4 w-4" />
-                  Tersimpan
-                </span>
+                <Bookmark className="size-4" />
+                <span>Tersimpan</span>
               </NavLink>
             </>
           ) : null}
           {isAuthenticated && user?.role === 'perusahaan' ? (
             <>
               <NavLink to="/perusahaan/dasbor" className={navLinkClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="h-4 w-4" />
-                  Dasbor Perusahaan
-                </span>
+                <Building2 className="size-4" />
+                <span>Dasbor</span>
               </NavLink>
               <NavLink to="/perusahaan/pelamar" className={navLinkClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Users className="h-4 w-4" />
-                  Pelamar
-                </span>
+                <Users className="size-4" />
+                <span>Pelamar</span>
               </NavLink>
             </>
           ) : null}
           {isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') ? (
             <NavLink to="/admin/dasbor" className={navLinkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4" />
-                Dasbor Admin
-              </span>
+              <ShieldCheck className="size-4" />
+              <span>Admin</span>
             </NavLink>
           ) : null}
           {isAuthenticated ? (
             <NavLink to="/profil" className={navLinkClass}>
-              Profil Saya
+              Profil
             </NavLink>
           ) : null}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {isAuthenticated ? (
             <>
               <NotificationBell />
               <Link
                 to="/profil"
-                className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 transition hover:border-blue-200 hover:bg-blue-50/50"
+                className="flex items-center gap-2.5 rounded-full border border-border bg-canvas-soft py-1 pr-3.5 pl-1.5 transition-colors hover:border-primary/30 hover:bg-primary-soft/60"
               >
                 {user?.avatar_url ? (
                   <img
                     src={user.avatar_url}
                     alt={user.name}
-                    className="h-8 w-8 rounded-full object-cover"
+                    className="size-7 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
+                  <div className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
                     {initials}
                   </div>
                 )}
                 <div className="text-left leading-tight">
-                  <p className="max-w-[140px] truncate text-sm font-semibold text-slate-900">
+                  <p className="max-w-[130px] truncate text-xs font-semibold text-foreground">
                     {user?.name}
                   </p>
-                  <p className="text-xs text-slate-500">{getRoleLabel(user?.role)}</p>
+                  <p className="text-[11px] text-muted-foreground">{getRoleLabel(user?.role)}</p>
                 </div>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                  'hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive'
+                )}
               >
-                <LogOut className="h-4 w-4" />
-                {loggingOut ? 'Keluar...' : 'Keluar'}
+                <LogOut data-icon="inline-start" />
+                <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
               </button>
             </>
           ) : loading ? (
-            <div className="h-9 w-36 animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-9 w-36 animate-pulse rounded-full bg-canvas-soft" />
           ) : (
             <>
-              <Link
-                to="/masuk"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
-              >
+              <Link to="/masuk" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                 Masuk
               </Link>
-              <Link
-                to="/daftar"
-                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
-              >
+              <Link to="/daftar" className={buttonVariants({ variant: 'default', size: 'sm' })}>
                 Daftar
               </Link>
             </>
@@ -160,16 +162,16 @@ function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-canvas-soft"
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
 
       {menuOpen ? (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-border bg-background px-4 py-4 md:hidden">
           <div className="flex flex-col gap-1">
             <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
               Beranda
@@ -236,38 +238,43 @@ function Navbar() {
                   className={navLinkClass}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    <User className="h-4 w-4" />
-                    Profil Saya ({user?.name})
-                  </span>
+                  <User className="size-4" />
+                  <span>Profil Saya ({user?.name})</span>
                 </NavLink>
+                <Separator className="my-2" />
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700"
+                  className={cn(
+                    buttonVariants({ variant: 'outline' }),
+                    'w-full hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive'
+                  )}
                 >
-                  <LogOut className="h-4 w-4" />
-                  {loggingOut ? 'Keluar...' : 'Keluar'}
+                  <LogOut data-icon="inline-start" />
+                  <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
                 </button>
               </>
             ) : (
-              <div className="mt-2 flex flex-col gap-2">
-                <Link
-                  to="/masuk"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  to="/daftar"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white"
-                >
-                  Daftar
-                </Link>
-              </div>
+              <>
+                <Separator className="my-2" />
+                <div className="flex flex-col gap-2">
+                  <Link
+                    to="/masuk"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    to="/daftar"
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(buttonVariants({ variant: 'default' }), 'w-full')}
+                  >
+                    Daftar
+                  </Link>
+                </div>
+              </>
             )}
           </div>
         </div>

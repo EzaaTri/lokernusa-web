@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Briefcase, FolderKanban, MapPin, Search } from 'lucide-react'
-import JobCard from '../components/JobCard'
-import { getDefaultRouteByRole, getRoleLabel, useAuth } from '../context/AuthContext'
-import { jobService } from '../services/jobService'
+import { ArrowRight, MapPin, Search } from 'lucide-react'
+import JobCard from '@/components/JobCard'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { getDefaultRouteByRole, getRoleLabel, useAuth } from '@/context/AuthContext'
+import { jobService } from '@/services/jobService'
 
 function HomePage() {
   const { user, isAuthenticated } = useAuth()
@@ -11,7 +13,6 @@ function HomePage() {
 
   const [keyword, setKeyword] = useState('')
   const [location, setLocation] = useState('')
-  const [categories, setCategories] = useState([])
   const [latestJobs, setLatestJobs] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -19,13 +20,10 @@ function HomePage() {
     let active = true
     setLoading(true)
 
-    Promise.all([
-      jobService.getCategories(),
-      jobService.getPublicJobs({ sort: 'latest', per_page: 6 }),
-    ])
-      .then(([catData, jobsData]) => {
+    jobService
+      .getPublicJobs({ sort: 'latest', per_page: 6 })
+      .then((jobsData) => {
         if (!active) return
-        setCategories(catData.categories || [])
         setLatestJobs(jobsData.data || [])
       })
       .catch(() => {})
@@ -48,151 +46,150 @@ function HomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
-        <div className="max-w-3xl">
-          <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            Portal Karier LokerNusa
-          </span>
+    <main className="flex flex-col">
+      <section className="border-b border-border/80 bg-background">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-14 sm:px-6 sm:py-20">
+          <div className="flex max-w-3xl flex-col gap-4">
+            <Badge variant="indigo" className="w-fit px-3 py-1">
+              Portal Karier LokerNusa
+            </Badge>
 
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {isAuthenticated
-              ? `Selamat datang, ${user.name}`
-              : 'Temukan lowongan kerja terbaik di seluruh Nusantara'}
-          </h1>
+            <h1 className="type-display text-foreground">
+              {isAuthenticated
+                ? `Selamat datang, ${user.name}`
+                : 'Temukan lowongan kerja terbaik di seluruh Nusantara'}
+            </h1>
 
-          <p className="mt-3 text-base leading-relaxed text-slate-600">
-            {isAuthenticated
-              ? `Anda masuk sebagai ${getRoleLabel(user.role)}. Cari lowongan terbaru atau kelola akun Anda dengan mudah.`
-              : 'Jelajahi berbagai peluang karier dari perusahaan terpercaya dengan pencarian cepat berdasarkan kategori, lokasi, tipe kerja, dan sistem kerja.'}
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleQuickSearch}
-          className="mt-7 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 md:grid-cols-12"
-        >
-          <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Posisi atau nama perusahaan..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
-            />
+            <p className="max-w-2xl text-base leading-relaxed text-body-ink">
+              {isAuthenticated
+                ? `Anda masuk sebagai ${getRoleLabel(user.role)}. Jelajahi peluang karier terbaru atau pantau proses lamaran Anda dengan mudah.`
+                : 'Jelajahi peluang karier dari perusahaan terpercaya dengan pencarian cepat berdasarkan kategori, lokasi, rentang gaji, dan sistem kerja.'}
+            </p>
           </div>
 
-          <div className="relative md:col-span-4">
-            <MapPin className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={location}
-              onChange={(event) => setLocation(event.target.value)}
-              placeholder="Lokasi kerja, misal Jakarta"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 md:col-span-3"
+          <form
+            onSubmit={handleQuickSearch}
+            className="flex flex-col gap-2 rounded-xl border border-border bg-background p-2 shadow-stripe-md md:flex-row md:items-center"
           >
-            Cari Lowongan
-          </button>
-        </form>
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder="Posisi, keahlian, atau nama perusahaan..."
+                aria-label="Kata kunci posisi atau perusahaan"
+                className="h-10 w-full rounded-sm bg-transparent pr-3.5 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              />
+            </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-          {isAuthenticated && user.role !== 'pelamar' ? (
-            <Link
-              to={getDefaultRouteByRole(user.role)}
-              className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:underline"
-            >
-              Buka Dasbor {getRoleLabel(user.role)}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          ) : null}
-          {!isAuthenticated ? (
-            <Link
-              to="/daftar"
-              className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:underline"
-            >
-              Ingin pasang lowongan sebagai Perusahaan? Daftar gratis
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          ) : null}
+            <div className="hidden h-6 w-px bg-border md:block" />
+
+            <div className="relative md:w-64">
+              <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                placeholder="Lokasi, misal Jakarta"
+                aria-label="Lokasi kerja"
+                className="h-10 w-full rounded-sm bg-transparent pr-3.5 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              />
+            </div>
+
+            <Button type="submit" className="w-full md:w-auto">
+              <span>Cari Lowongan</span>
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+          </form>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium text-muted-foreground">Filter cepat:</span>
+              <Link
+                to="/lowongan?work_mode=remote"
+                className="rounded-full border border-border bg-background px-3 py-1 font-medium text-body-ink transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary-deep"
+              >
+                Remote
+              </Link>
+              <Link
+                to="/lowongan?salary_visible_only=1"
+                className="rounded-full border border-border bg-background px-3 py-1 font-medium text-body-ink transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary-deep"
+              >
+                Gaji Transparan
+              </Link>
+              <Link
+                to="/lowongan?sort=highest_salary"
+                className="rounded-full border border-border bg-background px-3 py-1 font-medium text-body-ink transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary-deep"
+              >
+                Gaji Tertinggi
+              </Link>
+              <Link
+                to="/lowongan?posted_within=7d"
+                className="rounded-full border border-border bg-background px-3 py-1 font-medium text-body-ink transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary-deep"
+              >
+                7 Hari Terakhir
+              </Link>
+            </div>
+
+            {isAuthenticated && user.role !== 'pelamar' ? (
+              <Link
+                to={getDefaultRouteByRole(user.role)}
+                className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:text-primary-deep hover:underline"
+              >
+                <span>Buka Dasbor {getRoleLabel(user.role)}</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            ) : !isAuthenticated ? (
+              <Link
+                to="/daftar"
+                className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:text-primary-deep hover:underline"
+              >
+                <span>Pasang lowongan sebagai Perusahaan</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            ) : null}
+          </div>
         </div>
       </section>
 
-      <section className="mt-12">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <FolderKanban className="h-5 w-5 text-blue-600" />
-            <h2 className="text-xl font-bold text-slate-900">Kategori Populer</h2>
-          </div>
-          <Link to="/lowongan" className="text-sm font-semibold text-blue-600 hover:underline">
-            Lihat semua lowongan
-          </Link>
-        </div>
+      <section className="bg-canvas-soft py-14 sm:py-16">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="type-h2 text-foreground">Lowongan Terbaru</h2>
+              <p className="text-sm text-muted-foreground">
+                Peluang terbaru yang sedang dibuka oleh perusahaan terpercaya.
+              </p>
+            </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {loading && categories.length === 0
-            ? [1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+            <Link to="/lowongan" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+              <span>Eksplorasi Semua</span>
+              <ArrowRight data-icon="inline-end" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div
                   key={item}
-                  className="h-[50px] animate-pulse rounded-2xl border border-slate-200 bg-white px-4 py-3.5"
+                  className="h-64 animate-pulse rounded-lg border border-border bg-card"
                 />
-              ))
-            : categories.map((category) => (
-                <Link
-                  key={category.id}
-                  to={`/lowongan?category=${category.slug}`}
-                  className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/30"
-                >
-                  <span className="truncate text-sm font-semibold text-slate-800">{category.name}</span>
-                  <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                    {category.active_jobs_count || 0}
-                  </span>
-                </Link>
               ))}
+            </div>
+          ) : latestJobs.length === 0 ? (
+            <div className="rounded-lg border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+              Belum ada lowongan aktif yang ditayangkan saat ini.
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {latestJobs.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </div>
+          )}
         </div>
-      </section>
-
-      <section className="mt-12">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-blue-600" />
-            <h2 className="text-xl font-bold text-slate-900">Lowongan Terbaru</h2>
-          </div>
-          <Link
-            to="/lowongan"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
-          >
-            Eksplorasi semua
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="h-60 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
-              />
-            ))}
-          </div>
-        ) : latestJobs.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-            Belum ada lowongan aktif yang ditayangkan.
-          </div>
-        ) : (
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {latestJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-        )}
       </section>
     </main>
   )
