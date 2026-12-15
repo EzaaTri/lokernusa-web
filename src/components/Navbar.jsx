@@ -5,7 +5,7 @@ import { getRoleLabel, useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
 
 function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -135,6 +135,8 @@ function Navbar() {
                 {loggingOut ? 'Keluar...' : 'Keluar'}
               </button>
             </>
+          ) : loading ? (
+            <div className="h-9 w-36 animate-pulse rounded-xl bg-slate-100" />
           ) : (
             <>
               <Link

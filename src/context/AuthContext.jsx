@@ -2,7 +2,31 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { TOKEN_KEY } from '../services/api'
 import { authService } from '../services/authService'
 
+const USER_KEY = 'lokernusa_user'
 const AuthContext = createContext(null)
+
+function readCachedUser() {
+  if (!localStorage.getItem(TOKEN_KEY)) {
+    localStorage.removeItem(USER_KEY)
+    return null
+  }
+
+  try {
+    const raw = localStorage.getItem(USER_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    localStorage.removeItem(USER_KEY)
+    return null
+  }
+}
+
+function writeCachedUser(nextUser) {
+  if (nextUser) {
+    localStorage.setItem(USER_KEY, JSON.stringify(nextUser))
+  } else {
+    localStorage.removeItem(USER_KEY)
+  }
+}
 
 export function getDefaultRouteByRole(role) {
   if (role === 'super_admin' || role === 'admin') return '/admin/dasbor'
@@ -18,24 +42,34 @@ export function getRoleLabel(role) {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '')
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+  const [user, setUserState] = useState(() => readCachedUser())
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem(TOKEN_KEY) && !readCachedUser())
+  )
   const loadedTokenRef = useRef('')
   const meRequestRef = useRef(null)
 
+  const setUser = useCallback((updater) => {
+    setUserState((prev) => {
+      const nextUser = typeof updater === 'function' ? updater(prev) : updater
+      writeCachedUser(nextUser)
+      return nextUser
+    })
+  }, [])
+
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
     loadedTokenRef.current = ''
     setToken('')
-    setUser(null)
+    setUserState(null)
   }, [])
 
   const refreshUser = useCallback(async () => {
     const savedToken = localStorage.getItem(TOKEN_KEY)
     if (!savedToken) {
-      loadedTokenRef.current = ''
-      setUser(null)
+      clearSession()
       setLoading(false)
       return null
     }
@@ -48,11 +82,14 @@ export function AuthProvider({ children }) {
       .getMe()
       .then((data) => {
         loadedTokenRef.current = savedToken
-        setUser(data.user)
+        writeCachedUser(data.user)
+        setUserState(data.user)
         return data.user
       })
-      .catch(() => {
-        clearSession()
+      .catch((error) => {
+        if (error?.response?.status === 401 || error?.response?.status === 403) {
+          clearSession()
+        }
         return null
       })
       .finally(() => {
@@ -78,9 +115,10 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      localStorage.removeItem(USER_KEY)
       loadedTokenRef.current = ''
       setToken('')
-      setUser(null)
+      setUserState(null)
     }
 
     window.addEventListener('lokernusa:unauthorized', handleUnauthorized)
@@ -92,9 +130,11 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     const data = await authService.login(credentials)
     localStorage.setItem(TOKEN_KEY, data.token)
+    writeCachedUser(data.user)
     loadedTokenRef.current = data.token
     setToken(data.token)
-    setUser(data.user)
+    setUserState(data.user)
+    setLoading(false)
     return data
   }
 
@@ -102,9 +142,11 @@ export function AuthProvider({ children }) {
     const data = await authService.register(payload)
     if (data.token && data.user) {
       localStorage.setItem(TOKEN_KEY, data.token)
+      writeCachedUser(data.user)
       loadedTokenRef.current = data.token
       setToken(data.token)
-      setUser(data.user)
+      setUserState(data.user)
+      setLoading(false)
     }
     return data
   }
@@ -112,9 +154,11 @@ export function AuthProvider({ children }) {
   const verifyOtp = async (payload) => {
     const data = await authService.verifyOtp(payload)
     localStorage.setItem(TOKEN_KEY, data.token)
+    writeCachedUser(data.user)
     loadedTokenRef.current = data.token
     setToken(data.token)
-    setUser(data.user)
+    setUserState(data.user)
+    setLoading(false)
     return data
   }
 
