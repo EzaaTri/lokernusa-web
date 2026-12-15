@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
+  Bell,
   Bookmark,
   Briefcase,
   Building2,
+  ChevronDown,
   FileText,
   LogOut,
   Menu,
+  PlusCircle,
   ShieldCheck,
   User,
   Users,
@@ -22,12 +25,36 @@ function Navbar() {
   const { user, isAuthenticated, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const profileMenuRef = useRef(null)
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setProfileMenuOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setProfileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
 
   const handleLogout = async () => {
     setLoggingOut(true)
     await logout()
     setLoggingOut(false)
+    setProfileMenuOpen(false)
     setMenuOpen(false)
     navigate('/masuk')
   }
@@ -97,51 +124,112 @@ function Navbar() {
               <span>Admin</span>
             </NavLink>
           ) : null}
-          {isAuthenticated ? (
-            <NavLink to="/profil" className={navLinkClass}>
-              Profil
-            </NavLink>
-          ) : null}
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
           {isAuthenticated ? (
             <>
               <NotificationBell />
-              <Link
-                to="/profil"
-                className="flex items-center gap-2.5 rounded-full border border-border bg-canvas-soft py-1 pr-3.5 pl-1.5 transition-colors hover:border-primary/30 hover:bg-primary-soft/60"
-              >
-                {user?.avatar_url ? (
-                  <img
-                    src={user.avatar_url}
-                    alt={user.name}
-                    className="size-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-                    {initials}
+              <div ref={profileMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((prev) => !prev)}
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Menu akun"
+                  className={cn(
+                    'flex cursor-pointer items-center gap-2.5 rounded-full border bg-canvas-soft py-1 pr-3 pl-1.5 transition-colors',
+                    profileMenuOpen
+                      ? 'border-primary/40 bg-primary-soft/60'
+                      : 'border-border hover:border-primary/30 hover:bg-primary-soft/40'
+                  )}
+                >
+                  {user?.avatar_url ? (
+                    <img
+                      src={user.avatar_url}
+                      alt={user.name}
+                      className="size-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                      {initials}
+                    </div>
+                  )}
+                  <div className="text-left leading-tight">
+                    <p className="max-w-[130px] truncate text-xs font-semibold text-foreground">
+                      {user?.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">{getRoleLabel(user?.role)}</p>
                   </div>
-                )}
-                <div className="text-left leading-tight">
-                  <p className="max-w-[130px] truncate text-xs font-semibold text-foreground">
-                    {user?.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">{getRoleLabel(user?.role)}</p>
-                </div>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'sm' }),
-                  'hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive'
-                )}
-              >
-                <LogOut data-icon="inline-start" />
-                <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
-              </button>
+                  <ChevronDown
+                    className={cn(
+                      'size-3.5 text-muted-foreground transition-transform',
+                      profileMenuOpen && 'rotate-180 text-primary'
+                    )}
+                  />
+                </button>
+
+                {profileMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-xl border border-border bg-card shadow-stripe-md"
+                  >
+                    <div className="border-b border-border/80 bg-canvas-soft/80 px-4 py-3">
+                      <p className="truncate text-sm font-semibold text-foreground">{user?.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user?.email || getRoleLabel(user?.role)}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-0.5 p-1.5">
+                      <Link
+                        role="menuitem"
+                        to="/profil"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-body-ink transition-colors hover:bg-primary-soft/70 hover:text-primary-deep"
+                      >
+                        <User className="size-4 text-muted-foreground" />
+                        <span>Profil Saya</span>
+                      </Link>
+
+                      <Link
+                        role="menuitem"
+                        to="/notifikasi"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-body-ink transition-colors hover:bg-primary-soft/70 hover:text-primary-deep"
+                      >
+                        <Bell className="size-4 text-muted-foreground" />
+                        <span>Notifikasi</span>
+                      </Link>
+
+                      {user?.role === 'perusahaan' ? (
+                        <Link
+                          role="menuitem"
+                          to="/perusahaan/lowongan/buat"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-body-ink transition-colors hover:bg-primary-soft/70 hover:text-primary-deep"
+                        >
+                          <PlusCircle className="size-4 text-muted-foreground" />
+                          <span>Pasang Lowongan</span>
+                        </Link>
+                      ) : null}
+
+                      <Separator className="my-1" />
+
+                      <button
+                        role="menuitem"
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                      >
+                        <LogOut className="size-4" />
+                        <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </>
           ) : loading ? (
             <div className="h-9 w-36 animate-pulse rounded-full bg-canvas-soft" />
@@ -213,6 +301,13 @@ function Navbar() {
                 >
                   Kelola Pelamar
                 </NavLink>
+                <NavLink
+                  to="/perusahaan/lowongan/buat"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Pasang Lowongan
+                </NavLink>
               </>
             ) : null}
             {isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') ? (
@@ -226,12 +321,14 @@ function Navbar() {
             ) : null}
             {isAuthenticated ? (
               <>
+                <Separator className="my-2" />
                 <NavLink
                   to="/notifikasi"
                   className={navLinkClass}
                   onClick={() => setMenuOpen(false)}
                 >
-                  Notifikasi
+                  <Bell className="size-4" />
+                  <span>Notifikasi</span>
                 </NavLink>
                 <NavLink
                   to="/profil"
@@ -241,14 +338,13 @@ function Navbar() {
                   <User className="size-4" />
                   <span>Profil Saya ({user?.name})</span>
                 </NavLink>
-                <Separator className="my-2" />
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
                   className={cn(
                     buttonVariants({ variant: 'outline' }),
-                    'w-full hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive'
+                    'mt-2 w-full border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15'
                   )}
                 >
                   <LogOut data-icon="inline-start" />
