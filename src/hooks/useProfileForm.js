@@ -41,6 +41,7 @@ export function useProfileForm() {
     password: '',
     password_confirmation: '',
   })
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
   const [passwordMessage, setPasswordMessage] = useState('')
   const [passwordError, setPasswordError] = useState('')
@@ -199,6 +200,22 @@ export function useProfileForm() {
     }
   }
 
+  const openPasswordModal = () => {
+    setPasswordForm({ current_password: '', password: '', password_confirmation: '' })
+    setPasswordError('')
+    setPasswordFieldErrors({})
+    setPasswordMessage('')
+    setPasswordModalOpen(true)
+  }
+
+  const closePasswordModal = () => {
+    if (savingPassword) return
+    setPasswordModalOpen(false)
+    setPasswordForm({ current_password: '', password: '', password_confirmation: '' })
+    setPasswordError('')
+    setPasswordFieldErrors({})
+  }
+
   const handlePasswordChange = (event) => {
     const { name, value } = event.target
     setPasswordForm((prev) => ({ ...prev, [name]: value }))
@@ -218,6 +235,7 @@ export function useProfileForm() {
       const data = await authService.updatePassword(passwordForm)
       setPasswordMessage(data.message || 'Kata sandi berhasil diperbarui.')
       setPasswordForm({ current_password: '', password: '', password_confirmation: '' })
+      setPasswordModalOpen(false)
     } catch (error) {
       const res = error.response?.data
       setPasswordFieldErrors(res?.errors || {})
@@ -243,10 +261,13 @@ export function useProfileForm() {
     profileError,
     profileFieldErrors,
     passwordForm,
+    passwordModalOpen,
     savingPassword,
     passwordMessage,
     passwordError,
     passwordFieldErrors,
+    openPasswordModal,
+    closePasswordModal,
     handleProfileChange,
     handleAvatarSelect,
     handleRemoveAvatar,

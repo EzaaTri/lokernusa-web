@@ -145,11 +145,14 @@ function ProfilePage() {
       </form>
 
       <PasswordFormCard
+        open={state.passwordModalOpen}
         form={state.passwordForm}
         saving={state.savingPassword}
         message={state.passwordMessage}
         error={state.passwordError}
         fieldErrors={state.passwordFieldErrors}
+        onOpen={state.openPasswordModal}
+        onClose={state.closePasswordModal}
         onChange={state.handlePasswordChange}
         onSubmit={state.handlePasswordSubmit}
       />
