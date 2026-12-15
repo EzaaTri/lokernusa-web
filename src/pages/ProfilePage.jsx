@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Building2, Camera, CheckCircle2, KeyRound, Save, Trash2, User } from 'lucide-react'
+import { Building2, Camera, CheckCircle2, ImagePlus, KeyRound, Save, Trash2, User } from 'lucide-react'
 import { getRoleLabel, useAuth } from '../context/AuthContext'
 import { authService } from '../services/authService'
+import { getCompanyInitials } from '../utils/jobFormatters'
 
 function ProfilePage() {
   const { user, setUser } = useAuth()
   const fileInputRef = useRef(null)
+  const companyLogoInputRef = useRef(null)
 
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -21,6 +23,11 @@ function ProfilePage() {
   const [avatarFile, setAvatarFile] = useState(null)
   const [avatarPreview, setAvatarPreview] = useState('')
   const [removeAvatar, setRemoveAvatar] = useState(false)
+
+  const [companyLogoFile, setCompanyLogoFile] = useState(null)
+  const [companyLogoPreview, setCompanyLogoPreview] = useState('')
+  const [removeCompanyLogo, setRemoveCompanyLogo] = useState(false)
+
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
   const [profileError, setProfileError] = useState('')
@@ -53,6 +60,10 @@ function ProfilePage() {
     setAvatarPreview(user.avatar_url || '')
     setAvatarFile(null)
     setRemoveAvatar(false)
+
+    setCompanyLogoPreview(user.company?.logo_url || '')
+    setCompanyLogoFile(null)
+    setRemoveCompanyLogo(false)
   }, [user])
 
   useEffect(() => {
@@ -62,6 +73,14 @@ function ProfilePage() {
       }
     }
   }, [avatarPreview])
+
+  useEffect(() => {
+    return () => {
+      if (companyLogoPreview && companyLogoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(companyLogoPreview)
+      }
+    }
+  }, [companyLogoPreview])
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target
@@ -98,6 +117,33 @@ function ProfilePage() {
     }
   }
 
+  const handleCompanyLogoSelect = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (companyLogoPreview && companyLogoPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(companyLogoPreview)
+    }
+
+    setCompanyLogoFile(file)
+    setCompanyLogoPreview(URL.createObjectURL(file))
+    setRemoveCompanyLogo(false)
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleRemoveCompanyLogo = () => {
+    if (companyLogoPreview && companyLogoPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(companyLogoPreview)
+    }
+    setCompanyLogoFile(null)
+    setCompanyLogoPreview('')
+    setRemoveCompanyLogo(true)
+    if (companyLogoInputRef.current) {
+      companyLogoInputRef.current.value = ''
+    }
+  }
+
   const handleProfileSubmit = async (event) => {
     event.preventDefault()
     setSavingProfile(true)
@@ -123,6 +169,12 @@ function ProfilePage() {
       formData.append('company_location', profileForm.company_location)
       formData.append('company_website', profileForm.company_website)
       formData.append('company_description', profileForm.company_description)
+
+      if (companyLogoFile) {
+        formData.append('company_logo', companyLogoFile)
+      } else if (removeCompanyLogo) {
+        formData.append('remove_company_logo', '1')
+      }
     }
 
     try {
@@ -185,7 +237,7 @@ function ProfilePage() {
           Pengaturan Profil
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Kelola informasi akun, foto profil, dan keamanan kata sandi Anda.
+          Kelola informasi akun, foto profil, logo perusahaan, dan keamanan kata sandi Anda.
         </p>
       </div>
 
@@ -357,6 +409,59 @@ function ProfilePage() {
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Building2 className="h-4 w-4 text-blue-600" />
                 <span>Informasi Perusahaan</span>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                {companyLogoPreview ? (
+                  <img
+                    src={companyLogoPreview}
+                    alt={profileForm.company_name || 'Logo Perusahaan'}
+                    className="h-16 w-16 rounded-xl border border-slate-200 bg-white object-contain p-1.5"
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-700">
+                    {getCompanyInitials(profileForm.company_name || user?.name)}
+                  </div>
+                )}
+
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-slate-800">Logo Perusahaan</p>
+                  <p className="text-xs text-slate-500">
+                    Logo akan ditampilkan pada kartu dan halaman detail lowongan pekerjaan Anda.
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <input
+                      ref={companyLogoInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleCompanyLogoSelect}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => companyLogoInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      Unggah Logo
+                    </button>
+                    {companyLogoPreview ? (
+                      <button
+                        type="button"
+                        onClick={handleRemoveCompanyLogo}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Hapus Logo
+                      </button>
+                    ) : null}
+                  </div>
+                  {profileFieldErrors.company_logo ? (
+                    <p className="mt-1.5 text-xs text-rose-600">
+                      {profileFieldErrors.company_logo[0]}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">

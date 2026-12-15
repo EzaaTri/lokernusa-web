@@ -48,6 +48,9 @@ function Navbar() {
           <NavLink to="/" end className={navLinkClass}>
             Beranda
           </NavLink>
+          <NavLink to="/lowongan" className={navLinkClass}>
+            Lowongan
+          </NavLink>
           {isAuthenticated && user?.role === 'perusahaan' ? (
             <NavLink to="/perusahaan/dasbor" className={navLinkClass}>
               <span className="inline-flex items-center gap-1.5">
@@ -139,6 +142,9 @@ function Navbar() {
           <div className="flex flex-col gap-1">
             <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
               Beranda
+            </NavLink>
+            <NavLink to="/lowongan" className={navLinkClass} onClick={() => setMenuOpen(false)}>
+              Lowongan
             </NavLink>
             {isAuthenticated && user?.role === 'perusahaan' ? (
               <NavLink

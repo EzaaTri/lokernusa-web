@@ -1,10 +1,89 @@
-import { Link } from 'react-router-dom'
-import { Briefcase, Building2, CheckCircle2, Clock, FileText, Settings } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileEdit,
+  Plus,
+  Search,
+  Settings,
+  Trash2,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { jobService } from '../services/jobService'
+import {
+  formatIndonesianDate,
+  formatSalaryRange,
+  getEmploymentTypeLabel,
+  getJobStatusMeta,
+  getWorkModeLabel,
+} from '../utils/jobFormatters'
 
 function CompanyDashboardPage() {
   const { user } = useAuth()
-  const company = user?.company
+  const location = useLocation()
+
+  const [stats, setStats] = useState({
+    total_jobs: 0,
+    published_jobs: 0,
+    draft_jobs: 0,
+    closed_jobs: 0,
+  })
+  const [company, setCompany] = useState(user?.company || null)
+  const [jobs, setJobs] = useState([])
+  const [statusFilter, setStatusFilter] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [flashMessage, setFlashMessage] = useState(location.state?.flashMessage || '')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setErrorMessage('')
+    try {
+      const [dashboardData, jobsData] = await Promise.all([
+        jobService.getCompanyDashboard(),
+        jobService.getCompanyJobs({
+          status: statusFilter,
+          search: searchTerm.trim(),
+          per_page: 20,
+        }),
+      ])
+      setStats(dashboardData.stats || { total_jobs: 0, published_jobs: 0, draft_jobs: 0, closed_jobs: 0 })
+      if (dashboardData.company) {
+        setCompany(dashboardData.company)
+      }
+      setJobs(jobsData.data || [])
+    } catch {
+      setErrorMessage('Gagal memuat data dasbor perusahaan.')
+    } finally {
+      setLoading(false)
+    }
+  }, [statusFilter, searchTerm])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  const handleDelete = async (jobId) => {
+    setDeletingId(jobId)
+    setErrorMessage('')
+    try {
+      const data = await jobService.deleteCompanyJob(jobId)
+      setFlashMessage(data.message || 'Lowongan pekerjaan berhasil dihapus.')
+      setConfirmDeleteId(null)
+      await loadData()
+    } catch (error) {
+      setErrorMessage(error.response?.data?.message || 'Gagal menghapus lowongan.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -18,23 +97,54 @@ function CompanyDashboardPage() {
             {company?.name || user?.name}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Kelola profil perusahaan, lowongan pekerjaan, dan daftar pelamar dari satu tempat.
+            Kelola lowongan pekerjaan aktif, draf, serta profil perusahaan Anda.
           </p>
         </div>
 
-        <Link
-          to="/profil"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
-        >
-          <Settings className="h-4 w-4" />
-          Edit Profil Perusahaan
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/profil"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <Settings className="h-4 w-4" />
+            Profil & Logo
+          </Link>
+          <Link
+            to="/perusahaan/lowongan/buat"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            Buat Lowongan
+          </Link>
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      {flashMessage ? (
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            {flashMessage}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFlashMessage('')}
+            className="text-xs font-semibold text-emerald-800 hover:underline"
+          >
+            Tutup
+          </button>
+        </div>
+      ) : null}
+
+      {errorMessage ? (
+        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {errorMessage}
+        </div>
+      ) : null}
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Status Verifikasi</span>
+            <span className="text-sm font-medium text-slate-600">Status Perusahaan</span>
             {company?.is_verified ? (
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
             ) : (
@@ -44,33 +154,170 @@ function CompanyDashboardPage() {
           <p className="mt-3 text-lg font-bold text-slate-900">
             {company?.is_verified ? 'Terverifikasi' : 'Menunggu Verifikasi'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Lengkapi profil perusahaan agar proses verifikasi Admin lebih cepat.
-          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-slate-600">Total Lowongan</span>
+            <Briefcase className="h-5 w-5 text-blue-600" />
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.total_jobs}</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-600">Lowongan Aktif</span>
-            <Briefcase className="h-5 w-5 text-blue-600" />
+            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
           </div>
-          <p className="mt-3 text-lg font-bold text-slate-900">0</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Fitur pembuatan dan pengelolaan lowongan akan hadir pada Tahap 3.
-          </p>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.published_jobs}</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Pelamar Masuk</span>
-            <FileText className="h-5 w-5 text-indigo-600" />
+            <span className="text-sm font-medium text-slate-600">Draf dan Ditutup</span>
+            <Clock className="h-5 w-5 text-slate-500" />
           </div>
-          <p className="mt-3 text-lg font-bold text-slate-900">0</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Seleksi pelamar dan ulas CV akan tersedia pada Tahap 4.
+          <p className="mt-3 text-2xl font-bold text-slate-900">
+            {stats.draft_jobs + stats.closed_jobs}
           </p>
         </div>
       </div>
+
+      <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Daftar Lowongan Perusahaan</h2>
+            <p className="text-xs text-slate-500">
+              Ubah status, perbarui informasi, atau hapus lowongan yang sudah tidak dibutuhkan.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Cari lowongan saya..."
+                className="rounded-xl border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+            >
+              <option value="">Semua Status</option>
+              <option value="published">Aktif</option>
+              <option value="draft">Draf</option>
+              <option value="closed">Ditutup</option>
+            </select>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="mt-5 space-y-3">
+            {[1, 2, 3].map((row) => (
+              <div key={row} className="h-20 animate-pulse rounded-2xl bg-slate-100" />
+            ))}
+          </div>
+        ) : jobs.length === 0 ? (
+          <div className="py-12 text-center">
+            <p className="text-sm font-medium text-slate-700">
+              Belum ada lowongan pada filter ini.
+            </p>
+            <Link
+              to="/perusahaan/lowongan/buat"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" />
+              Buat Lowongan Pertama
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-5 divide-y divide-slate-100">
+            {jobs.map((job) => {
+              const statusMeta = getJobStatusMeta(job.status)
+              return (
+                <div
+                  key={job.id}
+                  className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-slate-900">{job.title}</h3>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      <span>{job.category?.name || '-'}</span>
+                      <span>{job.location}</span>
+                      <span>{getEmploymentTypeLabel(job.employment_type)}</span>
+                      <span>{getWorkModeLabel(job.work_mode)}</span>
+                      <span className="font-medium text-slate-700">{formatSalaryRange(job)}</span>
+                      <span>Batas: {formatIndonesianDate(job.deadline)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {job.status === 'published' ? (
+                      <Link
+                        to={`/lowongan/${job.slug}`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Lihat
+                      </Link>
+                    ) : null}
+
+                    <Link
+                      to={`/perusahaan/lowongan/${job.id}/edit`}
+                      className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100"
+                    >
+                      <FileEdit className="h-3.5 w-3.5" />
+                      Edit
+                    </Link>
+
+                    {confirmDeleteId === job.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={deletingId === job.id}
+                          onClick={() => handleDelete(job.id)}
+                          className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                        >
+                          {deletingId === job.id ? 'Menghapus...' : 'Ya, Hapus'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        >
+                          Batal
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(job.id)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
     </main>
   )
 }
