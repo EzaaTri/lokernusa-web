@@ -57,6 +57,17 @@ export function useRegisterForm() {
 
     try {
       const data = await register(payload)
+      if (data.requires_verification) {
+        navigate('/verifikasi-otp', {
+          replace: true,
+          state: {
+            email: data.email || form.email,
+            initialCooldown: data.resend_available_in || 60,
+            infoMessage: data.message,
+          },
+        })
+        return
+      }
       navigate(getDefaultRouteByRole(data.user.role), { replace: true })
     } catch (error) {
       const res = error.response?.data

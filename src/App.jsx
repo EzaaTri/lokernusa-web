@@ -16,6 +16,7 @@ import MyApplicationsPage from './pages/MyApplicationsPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import SavedJobsPage from './pages/SavedJobsPage'
+import VerifyOtpPage from './pages/VerifyOtpPage'
 
 function App() {
   return (
@@ -47,6 +48,14 @@ function App() {
             element={
               <GuestRoute>
                 <RegisterPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/verifikasi-otp"
+            element={
+              <GuestRoute>
+                <VerifyOtpPage />
               </GuestRoute>
             }
           />

@@ -14,6 +14,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
   const handleChange = (event) => {
@@ -27,6 +28,7 @@ function LoginPage() {
     event.preventDefault()
     setSubmitting(true)
     setErrorMessage('')
+    setUnverifiedEmail('')
     setFieldErrors({})
 
     try {
@@ -35,6 +37,9 @@ function LoginPage() {
     } catch (error) {
       const responseData = error.response?.data
       setFieldErrors(responseData?.errors || {})
+      if (responseData?.requires_verification) {
+        setUnverifiedEmail(responseData.email || form.email)
+      }
       setErrorMessage(
         responseData?.message || 'Gagal masuk. Periksa kembali email dan kata sandi Anda.'
       )
@@ -59,8 +64,17 @@ function LoginPage() {
         </div>
 
         {errorMessage ? (
-          <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {errorMessage}
+          <div className="mt-6 space-y-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p>{errorMessage}</p>
+            {unverifiedEmail ? (
+              <Link
+                to="/verifikasi-otp"
+                state={{ email: unverifiedEmail, initialCooldown: 0 }}
+                className="inline-block font-semibold text-blue-700 underline"
+              >
+                Masukkan atau kirim ulang kode OTP sekarang
+              </Link>
+            ) : null}
           </div>
         ) : null}
 

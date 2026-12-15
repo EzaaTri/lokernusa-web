@@ -6,6 +6,16 @@ export const authService = {
     return response.data
   },
 
+  async verifyOtp(payload) {
+    const response = await api.post('/auth/verify-otp', payload)
+    return response.data
+  },
+
+  async resendOtp(payload) {
+    const response = await api.post('/auth/resend-otp', payload)
+    return response.data
+  },
+
   async login(payload) {
     const response = await api.post('/auth/login', payload)
     return response.data

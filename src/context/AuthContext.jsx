@@ -78,10 +78,24 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const data = await authService.register(payload)
+    if (data.token && data.user) {
+      localStorage.setItem(TOKEN_KEY, data.token)
+      setToken(data.token)
+      setUser(data.user)
+    }
+    return data
+  }
+
+  const verifyOtp = async (payload) => {
+    const data = await authService.verifyOtp(payload)
     localStorage.setItem(TOKEN_KEY, data.token)
     setToken(data.token)
     setUser(data.user)
     return data
+  }
+
+  const resendOtp = async (payload) => {
+    return authService.resendOtp(payload)
   }
 
   const logout = async () => {
@@ -103,6 +117,8 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user && token),
         login,
         register,
+        verifyOtp,
+        resendOtp,
         logout,
         refreshUser,
         setUser,
