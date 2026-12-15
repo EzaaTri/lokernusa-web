@@ -1,0 +1,121 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { TOKEN_KEY } from '../services/api'
+import { authService } from '../services/authService'
+
+const AuthContext = createContext(null)
+
+export function getDefaultRouteByRole(role) {
+  if (role === 'admin') return '/admin/dasbor'
+  if (role === 'perusahaan') return '/perusahaan/dasbor'
+  return '/'
+}
+
+export function getRoleLabel(role) {
+  if (role === 'admin') return 'Admin'
+  if (role === 'perusahaan') return 'Perusahaan'
+  return 'Pelamar'
+}
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '')
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY)
+    setToken('')
+    setUser(null)
+  }, [])
+
+  const refreshUser = useCallback(async () => {
+    const savedToken = localStorage.getItem(TOKEN_KEY)
+    if (!savedToken) {
+      setUser(null)
+      setLoading(false)
+      return null
+    }
+
+    try {
+      const data = await authService.getMe()
+      setUser(data.user)
+      return data.user
+    } catch {
+      clearSession()
+      return null
+    } finally {
+      setLoading(false)
+    }
+  }, [clearSession])
+
+  useEffect(() => {
+    if (token) {
+      refreshUser()
+    } else {
+      setLoading(false)
+    }
+  }, [token, refreshUser])
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setToken('')
+      setUser(null)
+    }
+
+    window.addEventListener('lokernusa:unauthorized', handleUnauthorized)
+    return () => {
+      window.removeEventListener('lokernusa:unauthorized', handleUnauthorized)
+    }
+  }, [])
+
+  const login = async (credentials) => {
+    const data = await authService.login(credentials)
+    localStorage.setItem(TOKEN_KEY, data.token)
+    setToken(data.token)
+    setUser(data.user)
+    return data
+  }
+
+  const register = async (payload) => {
+    const data = await authService.register(payload)
+    localStorage.setItem(TOKEN_KEY, data.token)
+    setToken(data.token)
+    setUser(data.user)
+    return data
+  }
+
+  const logout = async () => {
+    try {
+      await authService.logout()
+    } catch {
+      // Tetap bersihkan sesi lokal walau token di server sudah tidak aktif
+    } finally {
+      clearSession()
+    }
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        isAuthenticated: Boolean(user && token),
+        login,
+        register,
+        logout,
+        refreshUser,
+        setUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuth harus digunakan di dalam AuthProvider')
+  }
+  return context
+}
