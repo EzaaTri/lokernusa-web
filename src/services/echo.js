@@ -99,10 +99,11 @@ export function subscribeUserNotifications(userId, token, onNotification) {
 
 export function disconnectEcho() {
   if (echoInstance) {
-    if (activeChannelName) {
-      echoInstance.leave(activeChannelName)
+    try {
+      echoInstance.disconnect()
+    } catch {
+      // Abaikan galat saat menutup koneksi WebSocket yang sudah tidak aktif
     }
-    echoInstance.disconnect()
   }
 
   echoInstance = null

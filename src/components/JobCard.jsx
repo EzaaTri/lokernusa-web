@@ -17,8 +17,8 @@ function JobCard({ job }) {
   const category = job?.category
 
   return (
-    <Link to={`/lowongan/${job.slug}`} className="group block h-full">
-      <Card className="h-full justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-stripe-md">
+    <Link to={`/lowongan/${job.slug}`} className="group block h-full min-w-0">
+      <Card className="h-full min-w-0 justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-stripe-md">
         <div className="flex flex-col gap-4">
           <CardHeader className="gap-3">
             <div className="flex items-start justify-between gap-3">
@@ -79,7 +79,7 @@ function JobCard({ job }) {
 
         <div className="flex flex-col gap-3">
           <Separator />
-          <CardFooter className="justify-between text-xs text-muted-foreground">
+          <CardFooter className="flex-wrap justify-between gap-2 text-xs text-muted-foreground">
             <span className="tabular-figures inline-flex items-center gap-1.5">
               <Calendar className="size-3.5" />
               Batas: {formatIndonesianDate(job.deadline)}

@@ -69,7 +69,7 @@ function CompanyPublicProfilePage() {
       </Link>
 
       <section className="ui-card mt-6">
-        <div className="flex flex-wrap items-start gap-5">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           {company.logo_url ? (
             <img src={company.logo_url} alt={company.name} className="company-logo-img h-20 w-20 p-2" />
           ) : (
@@ -107,16 +107,16 @@ function CompanyPublicProfilePage() {
                   href={company.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:text-primary-deep hover:underline"
+                  className="inline-flex min-w-0 items-center gap-1.5 break-all font-medium text-primary hover:text-primary-deep hover:underline"
                 >
-                  <Globe className="h-4 w-4" />
-                  {company.website}
+                  <Globe className="h-4 w-4 shrink-0" />
+                  <span>{company.website}</span>
                 </a>
               ) : null}
             </div>
           </div>
 
-          <div className="rounded-xl border border-primary/15 bg-primary-soft/70 px-5 py-3 text-center">
+          <div className="w-fit shrink-0 rounded-xl border border-primary/15 bg-primary-soft/70 px-5 py-3 text-center">
             <p className="tabular-figures font-display text-2xl font-semibold text-primary-deep">{jobs.length}</p>
             <p className="text-xs font-medium text-primary-deep">Lowongan Aktif</p>
           </div>

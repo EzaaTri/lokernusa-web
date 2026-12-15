@@ -79,7 +79,7 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="ui-card-compact p-6">
+        <section className="ui-card-compact min-w-0 p-6">
           <div className="flex items-center justify-between border-b border-border/80 pb-4">
             <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
               <Briefcase className="size-4 text-primary" />
@@ -113,7 +113,7 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
           </div>
         </section>
 
-        <section className="ui-card-compact p-6">
+        <section className="ui-card-compact min-w-0 p-6">
           <div className="flex items-center justify-between border-b border-border/80 pb-4">
             <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
               <FolderKanban className="size-4 text-primary" />
