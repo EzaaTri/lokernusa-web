@@ -141,6 +141,6 @@ export function useAdminDashboard() {
     deleteJob: (id) => runAction(id, () => adminService.deleteJob(id)),
     createAdmin: (payload) => runAction('create-admin', () => adminService.createAdmin(payload)),
     toggleUserActive: (id) => runAction(id, () => adminService.toggleUserActive(id)),
-    deleteUser: (id) => runAction(id, () => adminService.deleteUser(id)),
+    deleteUser: (id, reason = '') => runAction(id, () => adminService.deleteUser(id, reason)),
   }
 }

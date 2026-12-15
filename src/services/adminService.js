@@ -71,8 +71,11 @@ export const adminService = {
     return response.data
   },
 
-  async deleteUser(userId) {
-    const response = await api.delete(`/admin/users/${userId}`)
+  async deleteUser(userId, reason = '') {
+    const trimmedReason = String(reason || '').trim()
+    const response = await api.delete(`/admin/users/${userId}`, {
+      data: trimmedReason ? { reason: trimmedReason } : {},
+    })
     return response.data
   },
 }
