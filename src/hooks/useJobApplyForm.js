@@ -1,21 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { applicationService } from '../services/applicationService'
+import { authService } from '../services/authService'
 import { jobService } from '../services/jobService'
 
 const MAX_PORTFOLIO_LINKS = 3
 
 export function useJobApplyForm() {
   const { slug } = useParams()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const cvInputRef = useRef(null)
+
+  const hasDefaultCv = Boolean(user?.has_default_cv)
 
   const [job, setJob] = useState(null)
   const [myApplication, setMyApplication] = useState(null)
   const [loadingJob, setLoadingJob] = useState(true)
   const [loadError, setLoadError] = useState('')
 
+  const [cvMode, setCvMode] = useState(() => (user?.has_default_cv ? 'default' : 'upload'))
   const [cvFile, setCvFile] = useState(null)
+  const [openingDefaultCv, setOpeningDefaultCv] = useState(false)
   const [coverLetter, setCoverLetter] = useState('')
   const [portfolioLinks, setPortfolioLinks] = useState([{ label: 'GitHub', url: '' }])
   const [submitting, setSubmitting] = useState(false)
@@ -56,6 +63,18 @@ export function useJobApplyForm() {
     setErrorMessage('')
   }
 
+  const handleOpenDefaultCv = async () => {
+    setOpeningDefaultCv(true)
+    setErrorMessage('')
+    try {
+      await authService.openDefaultCvPdf(user?.default_cv_original_name || 'cv-utama.pdf')
+    } catch {
+      setErrorMessage('Gagal membuka CV utama dari profil.')
+    } finally {
+      setOpeningDefaultCv(false)
+    }
+  }
+
   const handleAddLink = () => {
     if (portfolioLinks.length >= MAX_PORTFOLIO_LINKS) return
     const defaultLabels = ['GitHub', 'Portofolio Web', 'LinkedIn']
@@ -78,7 +97,9 @@ export function useJobApplyForm() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!cvFile) {
+    const useDefault = cvMode === 'default' && hasDefaultCv
+
+    if (!useDefault && !cvFile) {
       setFieldErrors({ cv: ['Silakan pilih file CV berformat PDF terlebih dahulu.'] })
       return
     }
@@ -102,7 +123,11 @@ export function useJobApplyForm() {
     setFieldErrors({})
 
     const formData = new FormData()
-    formData.append('cv', cvFile)
+    if (useDefault) {
+      formData.append('use_default_cv', '1')
+    } else {
+      formData.append('cv', cvFile)
+    }
     if (coverLetter.trim()) {
       formData.append('cover_letter', coverLetter.trim())
     }
@@ -129,20 +154,26 @@ export function useJobApplyForm() {
 
   return {
     slug,
+    user,
+    hasDefaultCv,
     job,
     myApplication,
     loadingJob,
     loadError,
     cvInputRef,
+    cvMode,
     cvFile,
+    openingDefaultCv,
     coverLetter,
     portfolioLinks,
     maxLinks: MAX_PORTFOLIO_LINKS,
     submitting,
     errorMessage,
     fieldErrors,
+    setCvMode,
     setCoverLetter,
     handleCvSelect,
+    handleOpenDefaultCv,
     handleAddLink,
     handleRemoveLink,
     handleLinkChange,

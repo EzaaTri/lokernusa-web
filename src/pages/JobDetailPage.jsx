@@ -109,7 +109,13 @@ function JobDetailPage() {
                   </h1>
 
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                    <span className="font-medium text-slate-800">{company?.name}</span>
+                    {company?.slug ? (
+                      <Link to={`/perusahaan/${company.slug}`} className="font-medium text-slate-800 hover:text-blue-600 hover:underline">
+                        {company.name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-slate-800">{company?.name}</span>
+                    )}
                     {company?.is_verified ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
                         <CheckCircle2 className="h-3.5 w-3.5" />

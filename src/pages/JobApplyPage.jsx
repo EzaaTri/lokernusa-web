@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Globe, MapPin, Plus, Send, Trash2, Upload, Wallet } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, FileText, Globe, MapPin, Plus, Send, Trash2, Upload, Wallet } from 'lucide-react'
 import { useJobApplyForm } from '../hooks/useJobApplyForm'
 import {
   formatSalaryRange,
@@ -100,24 +100,86 @@ function JobApplyPage() {
           {state.errorMessage ? <div className="ui-alert-error">{state.errorMessage}</div> : null}
 
           <div>
-            <label className="ui-label">Unggah CV berformat PDF maksimal 5 MB</label>
-            <input
-              ref={state.cvInputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={state.handleCvSelect}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => state.cvInputRef.current?.click()}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm font-medium text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/40"
-            >
-              <Upload className="h-5 w-5 text-blue-600" />
-              <span className="truncate">
-                {state.cvFile ? state.cvFile.name : 'Klik untuk memilih file CV PDF'}
-              </span>
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="ui-label">Berkas CV berformat PDF maksimal 5 MB</label>
+              {!state.hasDefaultCv ? (
+                <Link to="/profil" className="text-xs font-semibold text-blue-600 hover:underline">
+                  Simpan CV utama di Profil
+                </Link>
+              ) : null}
+            </div>
+
+            {state.hasDefaultCv ? (
+              <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => state.setCvMode('default')}
+                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                    state.cvMode === 'default'
+                      ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <span className="text-sm font-semibold text-slate-900">Pakai CV Utama Profil</span>
+                  <span className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                    {state.user?.default_cv_original_name || 'cv-utama.pdf'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => state.setCvMode('upload')}
+                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                    state.cvMode === 'upload'
+                      ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <span className="text-sm font-semibold text-slate-900">Unggah CV PDF Baru</span>
+                  <span className="mt-0.5 text-xs text-slate-500">
+                    Gunakan file khusus untuk lamaran ini
+                  </span>
+                </button>
+              </div>
+            ) : null}
+
+            {state.hasDefaultCv && state.cvMode === 'default' ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/40 px-4 py-3 text-xs text-slate-700">
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <FileText className="h-4 w-4 text-blue-600" />
+                  {state.user?.default_cv_original_name || 'cv-utama.pdf'}
+                </span>
+                <button
+                  type="button"
+                  disabled={state.openingDefaultCv}
+                  onClick={state.handleOpenDefaultCv}
+                  className="font-semibold text-blue-700 hover:underline disabled:opacity-60"
+                >
+                  {state.openingDefaultCv ? 'Membuka...' : 'Lihat Pratinjau CV'}
+                </button>
+              </div>
+            ) : (
+              <>
+                <input
+                  ref={state.cvInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={state.handleCvSelect}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => state.cvInputRef.current?.click()}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm font-medium text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/40"
+                >
+                  <Upload className="h-5 w-5 text-blue-600" />
+                  <span className="truncate">
+                    {state.cvFile ? state.cvFile.name : 'Klik untuk memilih file CV PDF'}
+                  </span>
+                </button>
+              </>
+            )}
+
             {state.fieldErrors.cv ? <p className="ui-field-error">{state.fieldErrors.cv[0]}</p> : null}
           </div>
 

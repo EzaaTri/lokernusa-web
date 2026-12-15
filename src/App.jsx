@@ -7,6 +7,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage'
 import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
 import CompanyDashboardPage from './pages/CompanyDashboardPage'
 import CompanyJobFormPage from './pages/CompanyJobFormPage'
+import CompanyPublicProfilePage from './pages/CompanyPublicProfilePage'
 import HomePage from './pages/HomePage'
 import JobApplyPage from './pages/JobApplyPage'
 import JobDetailPage from './pages/JobDetailPage'
@@ -26,6 +27,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
+          <Route path="/perusahaan/:slug" element={<CompanyPublicProfilePage />} />
           <Route path="/lowongan/:slug" element={<JobDetailPage />} />
           <Route
             path="/lowongan/:slug/lamar"

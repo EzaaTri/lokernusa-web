@@ -5,6 +5,7 @@ import { authService } from '../services/authService'
 export function useProfileForm() {
   const { user, setUser } = useAuth()
   const avatarInputRef = useRef(null)
+  const defaultCvInputRef = useRef(null)
   const companyLogoInputRef = useRef(null)
 
   const [profileForm, setProfileForm] = useState({
@@ -25,6 +26,10 @@ export function useProfileForm() {
   const [companyLogoFile, setCompanyLogoFile] = useState(null)
   const [companyLogoPreview, setCompanyLogoPreview] = useState('')
   const [removeCompanyLogo, setRemoveCompanyLogo] = useState(false)
+
+  const [defaultCvFile, setDefaultCvFile] = useState(null)
+  const [removeDefaultCv, setRemoveDefaultCv] = useState(false)
+  const [openingDefaultCv, setOpeningDefaultCv] = useState(false)
 
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
@@ -60,6 +65,8 @@ export function useProfileForm() {
     setCompanyLogoPreview(user.company?.logo_url || '')
     setCompanyLogoFile(null)
     setRemoveCompanyLogo(false)
+    setDefaultCvFile(null)
+    setRemoveDefaultCv(false)
   }, [user])
 
   useEffect(() => {
@@ -120,6 +127,34 @@ export function useProfileForm() {
     if (companyLogoInputRef.current) companyLogoInputRef.current.value = ''
   }
 
+  const handleDefaultCvSelect = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setDefaultCvFile(file)
+    setRemoveDefaultCv(false)
+    setProfileFieldErrors((prev) => ({ ...prev, default_cv: undefined }))
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleRemoveDefaultCv = () => {
+    setDefaultCvFile(null)
+    setRemoveDefaultCv(true)
+    if (defaultCvInputRef.current) defaultCvInputRef.current.value = ''
+  }
+
+  const handleOpenDefaultCv = async () => {
+    setOpeningDefaultCv(true)
+    setProfileError('')
+    try {
+      await authService.openDefaultCvPdf(user?.default_cv_original_name || 'cv-utama.pdf')
+    } catch {
+      setProfileError('Gagal membuka CV utama.')
+    } finally {
+      setOpeningDefaultCv(false)
+    }
+  }
+
   const handleProfileSubmit = async (event) => {
     event.preventDefault()
     setSavingProfile(true)
@@ -135,6 +170,11 @@ export function useProfileForm() {
 
     if (avatarFile) formData.append('avatar', avatarFile)
     else if (removeAvatar) formData.append('remove_avatar', '1')
+
+    if (user?.role === 'pelamar') {
+      if (defaultCvFile) formData.append('default_cv', defaultCvFile)
+      else if (removeDefaultCv) formData.append('remove_default_cv', '1')
+    }
 
     if (user?.role === 'perusahaan') {
       formData.append('company_name', profileForm.company_name)
@@ -190,10 +230,14 @@ export function useProfileForm() {
   return {
     user,
     avatarInputRef,
+    defaultCvInputRef,
     companyLogoInputRef,
     profileForm,
     avatarPreview,
     companyLogoPreview,
+    defaultCvFile,
+    removeDefaultCv,
+    openingDefaultCv,
     savingProfile,
     profileMessage,
     profileError,
@@ -206,6 +250,9 @@ export function useProfileForm() {
     handleProfileChange,
     handleAvatarSelect,
     handleRemoveAvatar,
+    handleDefaultCvSelect,
+    handleRemoveDefaultCv,
+    handleOpenDefaultCv,
     handleCompanyLogoSelect,
     handleRemoveCompanyLogo,
     handleProfileSubmit,

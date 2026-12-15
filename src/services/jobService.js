@@ -19,6 +19,11 @@ export const jobService = {
     return response.data
   },
 
+  async getPublicCompanyProfile(slug) {
+    const response = await api.get(`/companies/${slug}`)
+    return response.data
+  },
+
   async getCompanyDashboard() {
     const response = await api.get('/company/dashboard')
     return response.data

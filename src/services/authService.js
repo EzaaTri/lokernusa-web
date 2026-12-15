@@ -40,4 +40,26 @@ export const authService = {
     const response = await api.put('/profile/password', payload)
     return response.data
   },
+
+  async openDefaultCvPdf(filename = 'cv-utama.pdf') {
+    const response = await api.get('/profile/cv', {
+      responseType: 'blob',
+    })
+    const blob = new Blob([response.data], { type: 'application/pdf' })
+    const blobUrl = URL.createObjectURL(blob)
+
+    const opened = window.open(blobUrl, '_blank', 'noopener,noreferrer')
+    if (!opened) {
+      const link = document.createElement('a')
+      link.href = blobUrl
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    }
+
+    setTimeout(() => {
+      URL.revokeObjectURL(blobUrl)
+    }, 60000)
+  },
 }

@@ -1,4 +1,5 @@
-import { Building2, Globe, MapPin } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Building2, Globe, MapPin } from 'lucide-react'
 import { getCompanyInitials } from '../utils/jobFormatters'
 
 function CompanyInfoCard({ company }) {
@@ -18,7 +19,13 @@ function CompanyInfoCard({ company }) {
           </div>
         )}
         <div>
-          <p className="text-sm font-semibold text-slate-900">{company?.name}</p>
+          {company?.slug ? (
+            <Link to={`/perusahaan/${company.slug}`} className="text-sm font-semibold text-slate-900 hover:text-blue-600">
+              {company.name}
+            </Link>
+          ) : (
+            <p className="text-sm font-semibold text-slate-900">{company?.name}</p>
+          )}
           <p className="text-xs text-slate-500">{company?.industry || 'Industri belum diisi'}</p>
         </div>
       </div>
@@ -48,6 +55,13 @@ function CompanyInfoCard({ company }) {
           </div>
         ) : null}
       </div>
+
+      {company?.slug ? (
+        <Link to={`/perusahaan/${company.slug}`} className="ui-btn-secondary mt-5 w-full text-xs">
+          Lihat Profil Perusahaan
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      ) : null}
     </section>
   )
 }

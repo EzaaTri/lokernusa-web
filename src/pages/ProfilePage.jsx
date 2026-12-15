@@ -1,5 +1,6 @@
 import { CheckCircle2, Save, User } from 'lucide-react'
 import CompanyProfileFields from '../components/profile/CompanyProfileFields'
+import DefaultCvSection from '../components/profile/DefaultCvSection'
 import PasswordFormCard from '../components/profile/PasswordFormCard'
 import ProfileAvatarSection from '../components/profile/ProfileAvatarSection'
 import { useProfileForm } from '../hooks/useProfileForm'
@@ -106,6 +107,20 @@ function ProfilePage() {
             />
             {profileFieldErrors.bio ? <p className="ui-field-error">{profileFieldErrors.bio[0]}</p> : null}
           </div>
+
+          {user?.role === 'pelamar' ? (
+            <DefaultCvSection
+              user={user}
+              defaultCvFile={state.defaultCvFile}
+              removeDefaultCv={state.removeDefaultCv}
+              defaultCvInputRef={state.defaultCvInputRef}
+              openingCv={state.openingDefaultCv}
+              cvError={profileFieldErrors.default_cv?.[0]}
+              onSelectCv={state.handleDefaultCvSelect}
+              onRemoveCv={state.handleRemoveDefaultCv}
+              onOpenCv={state.handleOpenDefaultCv}
+            />
+          ) : null}
 
           {user?.role === 'perusahaan' ? (
             <CompanyProfileFields
