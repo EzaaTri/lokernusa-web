@@ -4,12 +4,14 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import AdminDashboardPage from './pages/AdminDashboardPage'
+import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
 import CompanyDashboardPage from './pages/CompanyDashboardPage'
 import CompanyJobFormPage from './pages/CompanyJobFormPage'
 import HomePage from './pages/HomePage'
 import JobDetailPage from './pages/JobDetailPage'
 import JobsPage from './pages/JobsPage'
 import LoginPage from './pages/LoginPage'
+import MyApplicationsPage from './pages/MyApplicationsPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 
@@ -47,6 +49,14 @@ function App() {
             }
           />
           <Route
+            path="/lamaran-saya"
+            element={
+              <ProtectedRoute allowedRoles={['pelamar']}>
+                <MyApplicationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/perusahaan/dasbor"
             element={
               <ProtectedRoute allowedRoles={['perusahaan']}>
@@ -67,6 +77,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['perusahaan']}>
                 <CompanyJobFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/perusahaan/pelamar"
+            element={
+              <ProtectedRoute allowedRoles={['perusahaan']}>
+                <CompanyApplicantsPage />
               </ProtectedRoute>
             }
           />

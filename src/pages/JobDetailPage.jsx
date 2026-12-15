@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -7,14 +7,18 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileText,
   Globe,
   MapPin,
   Send,
+  Upload,
   Wallet,
 } from 'lucide-react'
 import JobCard from '../components/JobCard'
 import { useAuth } from '../context/AuthContext'
+import { applicationService } from '../services/applicationService'
 import { jobService } from '../services/jobService'
+import { getApplicationStatusMeta } from '../utils/applicationFormatters'
 import {
   formatIndonesianDate,
   formatSalaryRange,
@@ -26,18 +30,33 @@ import {
 function JobDetailPage() {
   const { slug } = useParams()
   const { user, isAuthenticated } = useAuth()
+  const cvInputRef = useRef(null)
 
   const [job, setJob] = useState(null)
   const [relatedJobs, setRelatedJobs] = useState([])
+  const [myApplication, setMyApplication] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [applyNotice, setApplyNotice] = useState(false)
+
+  const [cvFile, setCvFile] = useState(null)
+  const [coverLetter, setCoverLetter] = useState('')
+  const [portfolioUrl, setPortfolioUrl] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [applySuccess, setApplySuccess] = useState('')
+  const [applyError, setApplyError] = useState('')
+  const [applyFieldErrors, setApplyFieldErrors] = useState({})
+  const [openingCv, setOpeningCv] = useState(false)
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError('')
-    setApplyNotice(false)
+    setApplySuccess('')
+    setApplyError('')
+    setApplyFieldErrors({})
+    setCvFile(null)
+    setCoverLetter('')
+    setPortfolioUrl('')
 
     jobService
       .getPublicJobDetail(slug)
@@ -45,6 +64,7 @@ function JobDetailPage() {
         if (!active) return
         setJob(data.job)
         setRelatedJobs(data.related_jobs || [])
+        setMyApplication(data.my_application || null)
       })
       .catch((err) => {
         if (!active) return
@@ -61,6 +81,66 @@ function JobDetailPage() {
       active = false
     }
   }, [slug])
+
+  const handleCvSelect = (event) => {
+    const file = event.target.files?.[0] || null
+    setCvFile(file)
+    setApplyFieldErrors((prev) => ({ ...prev, cv: undefined }))
+    setApplyError('')
+  }
+
+  const handleApplySubmit = async (event) => {
+    event.preventDefault()
+    if (!cvFile) {
+      setApplyFieldErrors({ cv: ['Silakan pilih file CV berformat PDF terlebih dahulu.'] })
+      return
+    }
+
+    setSubmitting(true)
+    setApplySuccess('')
+    setApplyError('')
+    setApplyFieldErrors({})
+
+    const formData = new FormData()
+    formData.append('cv', cvFile)
+    if (coverLetter.trim()) {
+      formData.append('cover_letter', coverLetter.trim())
+    }
+    if (portfolioUrl.trim()) {
+      formData.append('portfolio_url', portfolioUrl.trim())
+    }
+
+    try {
+      const data = await applicationService.applyJob(slug, formData)
+      setMyApplication(data.application)
+      setApplySuccess(data.message || 'Lamaran pekerjaan berhasil dikirim.')
+      setCvFile(null)
+      setCoverLetter('')
+      setPortfolioUrl('')
+      if (cvInputRef.current) {
+        cvInputRef.current.value = ''
+      }
+    } catch (err) {
+      const responseData = err.response?.data
+      setApplyFieldErrors(responseData?.errors || {})
+      setApplyError(responseData?.message || 'Gagal mengirim lamaran pekerjaan.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleOpenMyCv = async () => {
+    if (!myApplication) return
+    setOpeningCv(true)
+    setApplyError('')
+    try {
+      await applicationService.openCvPdf(myApplication.id, myApplication.cv_original_name)
+    } catch {
+      setApplyError('Gagal membuka file CV.')
+    } finally {
+      setOpeningCv(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -89,6 +169,7 @@ function JobDetailPage() {
   }
 
   const company = job.company
+  const appliedStatusMeta = myApplication ? getApplicationStatusMeta(myApplication.status) : null
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -203,13 +284,13 @@ function JobDetailPage() {
 
         <aside className="space-y-6">
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900">Tertarik dengan posisi ini?</h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Pastikan profil Anda lengkap sebelum mengirimkan lamaran kepada perusahaan.
-            </p>
+            <h2 className="text-base font-bold text-slate-900">Lamar Posisi Ini</h2>
 
             {!isAuthenticated ? (
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-3 space-y-2.5">
+                <p className="text-sm text-slate-600">
+                  Masuk sebagai Pelamar untuk mengunggah CV dan melamar posisi ini.
+                </p>
                 <Link
                   to="/masuk"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
@@ -224,27 +305,144 @@ function JobDetailPage() {
                   Daftar Akun Pelamar
                 </Link>
               </div>
-            ) : user?.role === 'pelamar' ? (
-              <div className="mt-5">
-                <button
-                  type="button"
-                  onClick={() => setApplyNotice(true)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-                >
-                  <Send className="h-4 w-4" />
-                  Lamar Pekerjaan
-                </button>
-                {applyNotice ? (
-                  <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-800">
-                    Formulir lamar pekerjaan beserta unggah CV berformat PDF akan diaktifkan pada
-                    Tahap 4.
+            ) : user?.role !== 'pelamar' ? (
+              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+                Fitur mengirim lamaran hanya tersedia untuk akun dengan peran Pelamar.
+              </div>
+            ) : myApplication ? (
+              <div className="mt-4 space-y-3">
+                {applySuccess ? (
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{applySuccess}</span>
                   </div>
                 ) : null}
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-600">Status Lamaran Anda</span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${appliedStatusMeta?.badgeClass}`}
+                    >
+                      {appliedStatusMeta?.label}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    CV terunggah: {myApplication.cv_original_name}
+                  </p>
+                  {myApplication.company_notes ? (
+                    <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
+                      <p className="font-semibold text-blue-700">Catatan Perusahaan</p>
+                      <p className="mt-1 whitespace-pre-line">{myApplication.company_notes}</p>
+                    </div>
+                  ) : null}
+                </div>
+
+                {applyError ? (
+                  <p className="text-xs text-rose-600">{applyError}</p>
+                ) : null}
+
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    disabled={openingCv}
+                    onClick={handleOpenMyCv}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                  >
+                    <FileText className="h-4 w-4 text-blue-600" />
+                    {openingCv ? 'Membuka CV...' : 'Lihat CV Saya'}
+                  </button>
+                  <Link
+                    to="/lamaran-saya"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Kelola di Lamaran Saya
+                  </Link>
+                </div>
               </div>
             ) : (
-              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-                Fitur melamar pekerjaan hanya tersedia untuk akun dengan peran Pelamar.
-              </div>
+              <form onSubmit={handleApplySubmit} className="mt-4 space-y-4">
+                {applyError ? (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                    {applyError}
+                  </div>
+                ) : null}
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    Unggah CV berformat PDF maksimal 5 MB
+                  </label>
+                  <input
+                    ref={cvInputRef}
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={handleCvSelect}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => cvInputRef.current?.click()}
+                    className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3.5 py-3 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/40"
+                  >
+                    <Upload className="h-4 w-4 text-blue-600" />
+                    <span className="truncate">
+                      {cvFile ? cvFile.name : 'Pilih file CV PDF'}
+                    </span>
+                  </button>
+                  {applyFieldErrors.cv ? (
+                    <p className="mt-1 text-xs text-rose-600">{applyFieldErrors.cv[0]}</p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cover_letter"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Surat Lamaran Singkat
+                  </label>
+                  <textarea
+                    id="cover_letter"
+                    rows={4}
+                    value={coverLetter}
+                    onChange={(event) => setCoverLetter(event.target.value)}
+                    placeholder="Perkenalkan diri Anda dan alasan cocok untuk posisi ini."
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                  />
+                  {applyFieldErrors.cover_letter ? (
+                    <p className="mt-1 text-xs text-rose-600">{applyFieldErrors.cover_letter[0]}</p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="portfolio_url"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Tautan Portofolio atau GitHub
+                  </label>
+                  <input
+                    id="portfolio_url"
+                    type="url"
+                    value={portfolioUrl}
+                    onChange={(event) => setPortfolioUrl(event.target.value)}
+                    placeholder="https://github.com/username"
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                  />
+                  {applyFieldErrors.portfolio_url ? (
+                    <p className="mt-1 text-xs text-rose-600">{applyFieldErrors.portfolio_url[0]}</p>
+                  ) : null}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" />
+                  {submitting ? 'Mengirim Lamaran...' : 'Kirim Lamaran'}
+                </button>
+              </form>
             )}
           </section>
 

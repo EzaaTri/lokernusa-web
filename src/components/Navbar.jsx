@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Briefcase, Building2, LogOut, Menu, ShieldCheck, User, X } from 'lucide-react'
+import { Briefcase, Building2, FileText, LogOut, Menu, ShieldCheck, User, Users, X } from 'lucide-react'
 import { getRoleLabel, useAuth } from '../context/AuthContext'
 
 function Navbar() {
@@ -51,13 +51,29 @@ function Navbar() {
           <NavLink to="/lowongan" className={navLinkClass}>
             Lowongan
           </NavLink>
-          {isAuthenticated && user?.role === 'perusahaan' ? (
-            <NavLink to="/perusahaan/dasbor" className={navLinkClass}>
+          {isAuthenticated && user?.role === 'pelamar' ? (
+            <NavLink to="/lamaran-saya" className={navLinkClass}>
               <span className="inline-flex items-center gap-1.5">
-                <Building2 className="h-4 w-4" />
-                Dasbor Perusahaan
+                <FileText className="h-4 w-4" />
+                Lamaran Saya
               </span>
             </NavLink>
+          ) : null}
+          {isAuthenticated && user?.role === 'perusahaan' ? (
+            <>
+              <NavLink to="/perusahaan/dasbor" className={navLinkClass}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Building2 className="h-4 w-4" />
+                  Dasbor Perusahaan
+                </span>
+              </NavLink>
+              <NavLink to="/perusahaan/pelamar" className={navLinkClass}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  Pelamar
+                </span>
+              </NavLink>
+            </>
           ) : null}
           {isAuthenticated && user?.role === 'admin' ? (
             <NavLink to="/admin/dasbor" className={navLinkClass}>
@@ -146,14 +162,32 @@ function Navbar() {
             <NavLink to="/lowongan" className={navLinkClass} onClick={() => setMenuOpen(false)}>
               Lowongan
             </NavLink>
-            {isAuthenticated && user?.role === 'perusahaan' ? (
+            {isAuthenticated && user?.role === 'pelamar' ? (
               <NavLink
-                to="/perusahaan/dasbor"
+                to="/lamaran-saya"
                 className={navLinkClass}
                 onClick={() => setMenuOpen(false)}
               >
-                Dasbor Perusahaan
+                Lamaran Saya
               </NavLink>
+            ) : null}
+            {isAuthenticated && user?.role === 'perusahaan' ? (
+              <>
+                <NavLink
+                  to="/perusahaan/dasbor"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Dasbor Perusahaan
+                </NavLink>
+                <NavLink
+                  to="/perusahaan/pelamar"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Kelola Pelamar
+                </NavLink>
+              </>
             ) : null}
             {isAuthenticated && user?.role === 'admin' ? (
               <NavLink

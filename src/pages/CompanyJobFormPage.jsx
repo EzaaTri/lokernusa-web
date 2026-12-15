@@ -105,7 +105,7 @@ function CompanyJobFormPage() {
     setFieldErrors({})
 
     const payload = {
-      category_id: Number(form.category_id),
+      category_id: form.category_id,
       title: form.title,
       location: form.location,
       employment_type: form.employment_type,

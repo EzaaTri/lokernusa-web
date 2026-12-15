@@ -11,6 +11,7 @@ import {
   Search,
   Settings,
   Trash2,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { jobService } from '../services/jobService'
@@ -31,6 +32,8 @@ function CompanyDashboardPage() {
     published_jobs: 0,
     draft_jobs: 0,
     closed_jobs: 0,
+    total_applications: 0,
+    pending_applications: 0,
   })
   const [company, setCompany] = useState(user?.company || null)
   const [jobs, setJobs] = useState([])
@@ -54,7 +57,16 @@ function CompanyDashboardPage() {
           per_page: 20,
         }),
       ])
-      setStats(dashboardData.stats || { total_jobs: 0, published_jobs: 0, draft_jobs: 0, closed_jobs: 0 })
+      setStats(
+        dashboardData.stats || {
+          total_jobs: 0,
+          published_jobs: 0,
+          draft_jobs: 0,
+          closed_jobs: 0,
+          total_applications: 0,
+          pending_applications: 0,
+        }
+      )
       if (dashboardData.company) {
         setCompany(dashboardData.company)
       }
@@ -97,11 +109,18 @@ function CompanyDashboardPage() {
             {company?.name || user?.name}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Kelola lowongan pekerjaan aktif, draf, serta profil perusahaan Anda.
+            Kelola lowongan pekerjaan aktif, pelamar masuk, serta profil perusahaan Anda.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/perusahaan/pelamar"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <Users className="h-4 w-4 text-blue-600" />
+            Kelola Pelamar
+          </Link>
           <Link
             to="/profil"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
@@ -158,29 +177,38 @@ function CompanyDashboardPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Total Lowongan</span>
+            <span className="text-sm font-medium text-slate-600">Lowongan Aktif</span>
             <Briefcase className="h-5 w-5 text-blue-600" />
           </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.total_jobs}</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Lowongan Aktif</span>
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.published_jobs}</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Draf dan Ditutup</span>
-            <Clock className="h-5 w-5 text-slate-500" />
-          </div>
           <p className="mt-3 text-2xl font-bold text-slate-900">
-            {stats.draft_jobs + stats.closed_jobs}
+            {stats.published_jobs}
+            <span className="ml-1.5 text-xs font-normal text-slate-500">
+              dari {stats.total_jobs} total
+            </span>
           </p>
         </div>
+
+        <Link
+          to="/perusahaan/pelamar"
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-slate-600">Total Pelamar</span>
+            <Users className="h-5 w-5 text-indigo-600" />
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.total_applications}</p>
+        </Link>
+
+        <Link
+          to="/perusahaan/pelamar?status=submitted"
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-slate-600">Menunggu Ditinjau</span>
+            <Clock className="h-5 w-5 text-amber-500" />
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.pending_applications}</p>
+        </Link>
       </div>
 
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -188,7 +216,7 @@ function CompanyDashboardPage() {
           <div>
             <h2 className="text-lg font-bold text-slate-900">Daftar Lowongan Perusahaan</h2>
             <p className="text-xs text-slate-500">
-              Ubah status, perbarui informasi, atau hapus lowongan yang sudah tidak dibutuhkan.
+              Pantau jumlah pelamar, ubah status, perbarui informasi, atau hapus lowongan.
             </p>
           </div>
 
@@ -253,6 +281,13 @@ function CompanyDashboardPage() {
                       >
                         {statusMeta.label}
                       </span>
+                      <Link
+                        to={`/perusahaan/pelamar?job_vacancy_id=${job.id}`}
+                        className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                      >
+                        <Users className="h-3 w-3" />
+                        {job.applications_count || 0} Pelamar
+                      </Link>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                       <span>{job.category?.name || '-'}</span>
