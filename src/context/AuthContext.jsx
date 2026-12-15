@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { TOKEN_KEY } from '../services/api'
 import { authService } from '../services/authService'
 
@@ -21,9 +21,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '')
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+  const loadedTokenRef = useRef('')
+  const meRequestRef = useRef(null)
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
+    loadedTokenRef.current = ''
     setToken('')
     setUser(null)
   }, [])
@@ -31,26 +34,43 @@ export function AuthProvider({ children }) {
   const refreshUser = useCallback(async () => {
     const savedToken = localStorage.getItem(TOKEN_KEY)
     if (!savedToken) {
+      loadedTokenRef.current = ''
       setUser(null)
       setLoading(false)
       return null
     }
 
-    try {
-      const data = await authService.getMe()
-      setUser(data.user)
-      return data.user
-    } catch {
-      clearSession()
-      return null
-    } finally {
-      setLoading(false)
+    if (meRequestRef.current) {
+      return meRequestRef.current
     }
+
+    const request = authService
+      .getMe()
+      .then((data) => {
+        loadedTokenRef.current = savedToken
+        setUser(data.user)
+        return data.user
+      })
+      .catch(() => {
+        clearSession()
+        return null
+      })
+      .finally(() => {
+        meRequestRef.current = null
+        setLoading(false)
+      })
+
+    meRequestRef.current = request
+    return request
   }, [clearSession])
 
   useEffect(() => {
     if (token) {
-      refreshUser()
+      if (loadedTokenRef.current !== token) {
+        refreshUser()
+      } else {
+        setLoading(false)
+      }
     } else {
       setLoading(false)
     }
@@ -58,6 +78,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      loadedTokenRef.current = ''
       setToken('')
       setUser(null)
     }
@@ -71,6 +92,7 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     const data = await authService.login(credentials)
     localStorage.setItem(TOKEN_KEY, data.token)
+    loadedTokenRef.current = data.token
     setToken(data.token)
     setUser(data.user)
     return data
@@ -80,6 +102,7 @@ export function AuthProvider({ children }) {
     const data = await authService.register(payload)
     if (data.token && data.user) {
       localStorage.setItem(TOKEN_KEY, data.token)
+      loadedTokenRef.current = data.token
       setToken(data.token)
       setUser(data.user)
     }
@@ -89,6 +112,7 @@ export function AuthProvider({ children }) {
   const verifyOtp = async (payload) => {
     const data = await authService.verifyOtp(payload)
     localStorage.setItem(TOKEN_KEY, data.token)
+    loadedTokenRef.current = data.token
     setToken(data.token)
     setUser(data.user)
     return data

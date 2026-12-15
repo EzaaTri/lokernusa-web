@@ -1,9 +1,37 @@
 import api from './api'
 
+const CATEGORIES_CACHE_TTL_MS = 60000
+let categoriesCache = { data: null, expiresAt: 0 }
+let categoriesInFlight = null
+
 export const jobService = {
-  async getCategories() {
-    const response = await api.get('/categories')
-    return response.data
+  invalidateCategoriesCache() {
+    categoriesCache = { data: null, expiresAt: 0 }
+  },
+
+  async getCategories({ force = false } = {}) {
+    if (!force && categoriesCache.data && Date.now() < categoriesCache.expiresAt) {
+      return categoriesCache.data
+    }
+
+    if (!force && categoriesInFlight) {
+      return categoriesInFlight
+    }
+
+    categoriesInFlight = api
+      .get('/categories')
+      .then((response) => {
+        categoriesCache = {
+          data: response.data,
+          expiresAt: Date.now() + CATEGORIES_CACHE_TTL_MS,
+        }
+        return response.data
+      })
+      .finally(() => {
+        categoriesInFlight = null
+      })
+
+    return categoriesInFlight
   },
 
   async getPublicJobs(params = {}) {

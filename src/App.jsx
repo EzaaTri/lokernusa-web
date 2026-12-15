@@ -3,6 +3,7 @@ import GuestRoute from './components/GuestRoute'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { NotificationProvider } from './context/NotificationContext'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
 import CompanyDashboardPage from './pages/CompanyDashboardPage'
@@ -25,7 +26,8 @@ import VerifyOtpPage from './pages/VerifyOtpPage'
 function App() {
   return (
     <AuthProvider>
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <NotificationProvider>
+        <div className="min-h-screen bg-slate-50 text-slate-900">
         <Navbar />
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -154,7 +156,8 @@ function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
+        </div>
+      </NotificationProvider>
     </AuthProvider>
   )
 }
