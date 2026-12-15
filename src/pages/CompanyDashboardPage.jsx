@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 import CompanyJobRow from '@/components/company/CompanyJobRow'
+import TrendChart from '@/components/dashboard/TrendChart'
 import DashboardShell from '@/components/layout/DashboardShell'
 import { buttonVariants } from '@/components/ui/button'
 import { useCompanyDashboard } from '@/hooks/useCompanyDashboard'
@@ -171,6 +172,16 @@ function CompanyDashboardPage() {
             </p>
           </Link>
         </div>
+
+        <TrendChart
+          title="Tren Aktivitas Rekrutmen"
+          subtitle="Jumlah lowongan dibuat dan lamaran masuk selama 6 bulan terakhir."
+          data={state.monthlyTrends}
+          series={[
+            { key: 'applications', label: 'Lamaran Masuk', barClass: 'bg-primary', dotClass: 'bg-primary' },
+            { key: 'jobs', label: 'Lowongan Dibuat', barClass: 'bg-emerald-500', dotClass: 'bg-emerald-500' },
+          ]}
+        />
 
         <section className="ui-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-5">

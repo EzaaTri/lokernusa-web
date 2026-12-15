@@ -17,6 +17,7 @@ export function useCompanyDashboard() {
   const location = useLocation()
 
   const [stats, setStats] = useState(DEFAULT_STATS)
+  const [monthlyTrends, setMonthlyTrends] = useState([])
   const [company, setCompany] = useState(user?.company || null)
   const [jobs, setJobs] = useState([])
   const [statusFilter, setStatusFilter] = useState('')
@@ -40,6 +41,7 @@ export function useCompanyDashboard() {
         }),
       ])
       setStats(dashboardData.stats || DEFAULT_STATS)
+      setMonthlyTrends(dashboardData.trends?.monthly || [])
       if (dashboardData.company) setCompany(dashboardData.company)
       setJobs(jobsData.data || [])
     } catch {
@@ -72,6 +74,7 @@ export function useCompanyDashboard() {
     user,
     company,
     stats,
+    monthlyTrends,
     jobs,
     statusFilter,
     searchTerm,

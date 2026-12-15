@@ -1,9 +1,11 @@
 import { Briefcase, Building2, FileText, FolderKanban, Users } from 'lucide-react'
+import TrendChart from '@/components/dashboard/TrendChart'
 import { getRoleLabel } from '../../context/AuthContext'
 import { formatIndonesianDate, getJobStatusMeta } from '../../utils/jobFormatters'
 
 function AdminOverviewTab({ overview, onNavigateTab }) {
   const stats = overview.stats || {}
+  const monthlyTrends = overview.trends?.monthly || []
   const recentJobs = overview.recent_jobs || []
   const recentUsers = overview.recent_users || []
 
@@ -64,6 +66,17 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
           )
         })}
       </div>
+
+      <TrendChart
+        title="Tren Pertumbuhan Portal"
+        subtitle="Perkembangan lowongan baru, lamaran masuk, dan pendaftaran pengguna selama 6 bulan terakhir."
+        data={monthlyTrends}
+        series={[
+          { key: 'applications', label: 'Lamaran', barClass: 'bg-primary', dotClass: 'bg-primary' },
+          { key: 'jobs', label: 'Lowongan', barClass: 'bg-emerald-500', dotClass: 'bg-emerald-500' },
+          { key: 'users', label: 'Pengguna Baru', barClass: 'bg-sky-500', dotClass: 'bg-sky-500' },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="ui-card-compact p-6">

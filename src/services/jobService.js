@@ -62,6 +62,14 @@ export const jobService = {
     return response.data
   },
 
+  async getPublicCompanies(params = {}) {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, value]) => value !== '' && value !== null && value !== undefined)
+    )
+    const response = await api.get('/companies', { params: cleanParams })
+    return response.data
+  },
+
   async getPublicCompanyProfile(slug) {
     const response = await api.get(`/companies/${slug}`)
     return response.data

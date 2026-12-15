@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/Footer'
 import GuestRoute from './components/GuestRoute'
 import Navbar from './components/Navbar'
@@ -9,6 +9,7 @@ import { NotificationProvider } from './context/NotificationContext'
 import HomePage from './pages/HomePage'
 
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage'))
 const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'))
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'))
 const CompanyJobFormPage = lazy(() => import('./pages/CompanyJobFormPage'))
@@ -20,6 +21,7 @@ const JobDetailPage = lazy(() => import('./pages/JobDetailPage'))
 const JobsPage = lazy(() => import('./pages/JobsPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const MyApplicationsPage = lazy(() => import('./pages/MyApplicationsPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
@@ -53,6 +55,7 @@ function AppShell() {
       <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
+          <Route path="/perusahaan" element={<CompaniesPage />} />
           <Route path="/perusahaan/:slug" element={<CompanyPublicProfilePage />} />
           <Route path="/lowongan/:slug" element={<JobDetailPage />} />
           <Route
@@ -183,7 +186,7 @@ function AppShell() {
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   )

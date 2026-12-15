@@ -34,6 +34,9 @@ function Footer() {
               <Link to="/lowongan" className="w-fit transition-colors hover:text-primary">
                 Semua Lowongan
               </Link>
+              <Link to="/perusahaan" className="w-fit transition-colors hover:text-primary">
+                Direktori Perusahaan
+              </Link>
               <Link to="/lowongan?work_mode=remote" className="w-fit transition-colors hover:text-primary">
                 Lowongan Remote
               </Link>

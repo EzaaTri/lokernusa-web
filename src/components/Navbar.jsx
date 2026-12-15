@@ -94,6 +94,9 @@ function Navbar() {
           <NavLink to="/lowongan" className={navLinkClass}>
             Lowongan
           </NavLink>
+          <NavLink to="/perusahaan" end className={navLinkClass}>
+            Perusahaan
+          </NavLink>
           {isAuthenticated && user?.role === 'pelamar' ? (
             <>
               <NavLink to="/lamaran-saya" className={navLinkClass}>
@@ -266,6 +269,9 @@ function Navbar() {
             </NavLink>
             <NavLink to="/lowongan" className={navLinkClass} onClick={() => setMenuOpen(false)}>
               Lowongan
+            </NavLink>
+            <NavLink to="/perusahaan" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
+              Perusahaan
             </NavLink>
             {isAuthenticated && user?.role === 'pelamar' ? (
               <>
