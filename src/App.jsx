@@ -8,6 +8,7 @@ import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
 import CompanyDashboardPage from './pages/CompanyDashboardPage'
 import CompanyJobFormPage from './pages/CompanyJobFormPage'
 import CompanyPublicProfilePage from './pages/CompanyPublicProfilePage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import JobApplyPage from './pages/JobApplyPage'
 import JobDetailPage from './pages/JobDetailPage'
@@ -17,6 +18,7 @@ import MyApplicationsPage from './pages/MyApplicationsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import SavedJobsPage from './pages/SavedJobsPage'
 import VerifyOtpPage from './pages/VerifyOtpPage'
 
@@ -59,6 +61,22 @@ function App() {
             element={
               <GuestRoute>
                 <VerifyOtpPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/lupa-password"
+            element={
+              <GuestRoute>
+                <ForgotPasswordPage />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <GuestRoute>
+                <ResetPasswordPage />
               </GuestRoute>
             }
           />

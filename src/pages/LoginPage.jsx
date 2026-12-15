@@ -1,18 +1,20 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { CheckCircle2, Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react'
 import { getDefaultRouteByRole, useAuth } from '../context/AuthContext'
 
 function LoginPage() {
   const { login } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
 
   const [form, setForm] = useState({
-    email: '',
+    email: location.state?.email || '',
     password: '',
   })
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [successMessage, setSuccessMessage] = useState(location.state?.successMessage || '')
   const [errorMessage, setErrorMessage] = useState('')
   const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
@@ -27,6 +29,7 @@ function LoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setSubmitting(true)
+    setSuccessMessage('')
     setErrorMessage('')
     setUnverifiedEmail('')
     setFieldErrors({})
@@ -62,6 +65,15 @@ function LoginPage() {
             Gunakan email dan kata sandi akun Anda untuk melanjutkan.
           </p>
         </div>
+
+        {successMessage ? (
+          <div className="ui-alert-success mt-6 text-xs">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              {successMessage}
+            </span>
+          </div>
+        ) : null}
 
         {errorMessage ? (
           <div className="mt-6 space-y-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -102,9 +114,17 @@ function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-              Kata Sandi
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                Kata Sandi
+              </label>
+              <Link
+                to="/lupa-password"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+              >
+                Lupa kata sandi?
+              </Link>
+            </div>
             <div className="relative mt-1.5">
               <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
