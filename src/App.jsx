@@ -13,6 +13,7 @@ const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage')
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'))
 const CompanyJobFormPage = lazy(() => import('./pages/CompanyJobFormPage'))
 const CompanyPublicProfilePage = lazy(() => import('./pages/CompanyPublicProfilePage'))
+const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const JobApplyPage = lazy(() => import('./pages/JobApplyPage'))
 const JobDetailPage = lazy(() => import('./pages/JobDetailPage'))
@@ -107,6 +108,14 @@ function AppShell() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lengkapi-profil"
+            element={
+              <ProtectedRoute allowedRoles={['pelamar', 'perusahaan']}>
+                <CompleteProfilePage />
               </ProtectedRoute>
             }
           />

@@ -43,6 +43,18 @@ export function useVerifyOtp() {
 
     try {
       const data = await verifyOtp({ email: email.trim(), otp })
+      const needsCompletion =
+        Boolean(data.needs_profile_completion) ||
+        data.user?.profile_status?.is_complete === false
+
+      if (needsCompletion && (data.user?.role === 'pelamar' || data.user?.role === 'perusahaan')) {
+        navigate('/lengkapi-profil', {
+          replace: true,
+          state: { fromRegistration: true },
+        })
+        return
+      }
+
       navigate(getDefaultRouteByRole(data.user.role), { replace: true })
     } catch (error) {
       const res = error.response?.data

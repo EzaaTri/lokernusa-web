@@ -37,6 +37,19 @@ export const SALARY_PRESET_OPTIONS = [
   { value: '20000000', label: 'Min. 20 jt' },
 ]
 
+export const VERIFICATION_DOCUMENT_TYPE_OPTIONS = [
+  { value: 'nib', label: 'NIB (Nomor Induk Berusaha)' },
+  { value: 'siup', label: 'SIUP (Surat Izin Usaha Perdagangan)' },
+  { value: 'akta_pendirian', label: 'Akta Pendirian Perusahaan' },
+  { value: 'surat_domisili', label: 'Surat Keterangan Domisili Usaha' },
+  { value: 'npwp_perusahaan', label: 'NPWP Perusahaan' },
+  { value: 'lainnya', label: 'Surat Legalitas Lainnya' },
+]
+
+export function getVerificationDocumentTypeLabel(value) {
+  return VERIFICATION_DOCUMENT_TYPE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
+}
+
 export function getEmploymentTypeLabel(value) {
   return EMPLOYMENT_TYPE_OPTIONS.find((item) => item.value === value)?.label || value || '-'
 }

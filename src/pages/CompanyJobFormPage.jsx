@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Bell, Briefcase, PlusCircle, Save, Settings, Users } from 'lucide-react'
+import { AlertTriangle, Bell, Briefcase, Clock, PlusCircle, Save, Settings, Users } from 'lucide-react'
 import DashboardShell from '@/components/layout/DashboardShell'
+import { useAuth } from '@/context/AuthContext'
 import { useCompanyJobForm } from '@/hooks/useCompanyJobForm'
 import {
   EMPLOYMENT_TYPE_OPTIONS,
@@ -9,6 +10,12 @@ import {
 } from '@/utils/jobFormatters'
 
 function CompanyJobFormPage() {
+  const { user } = useAuth()
+  const profileStatus = user?.profile_status || {}
+  const isProfileComplete = profileStatus.is_complete !== false
+  const isVerified = Boolean(user?.company?.is_verified || profileStatus.is_verified)
+  const canPostJobs = isProfileComplete && isVerified
+
   const {
     isEdit,
     categories,
@@ -42,6 +49,55 @@ function CompanyJobFormPage() {
     >
       {loadingInit ? (
         <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />
+      ) : !canPostJobs ? (
+        <section className="ui-card flex flex-col items-start gap-4">
+          {!isProfileComplete ? (
+            <>
+              <div className="flex items-center gap-2.5 text-amber-700">
+                <AlertTriangle className="size-5" />
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Lengkapi Profil & Dokumen Legalitas Terlebih Dahulu
+                </h2>
+              </div>
+              <p className="text-sm text-body-ink">
+                Sebelum dapat memasang lowongan pekerjaan, lengkapi data perusahaan dan unggah surat legalitas resmi berikut:
+              </p>
+              <ul className="list-disc space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 py-3.5 pr-4 pl-8 text-sm text-amber-950">
+                {(profileStatus.missing_fields || []).map((field) => (
+                  <li key={field}>{field}</li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link to="/lengkapi-profil" className="ui-btn-primary">
+                  Lengkapi Profil & Dokumen
+                </Link>
+                <Link to="/perusahaan/dasbor" className="ui-btn-secondary">
+                  Kembali ke Dasbor
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2.5 text-primary">
+                <Clock className="size-5" />
+                <h2 className="font-display text-lg font-semibold text-foreground">
+                  Menunggu Verifikasi Admin LokerNusa
+                </h2>
+              </div>
+              <p className="text-sm text-body-ink">
+                Profil dan dokumen legalitas perusahaan Anda sudah lengkap dan sedang dalam antrean peninjauan Admin. Anda akan menerima notifikasi real-time segera setelah akun perusahaan diverifikasi dan diizinkan memasang lowongan.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link to="/perusahaan/dasbor" className="ui-btn-primary">
+                  Kembali ke Dasbor
+                </Link>
+                <Link to="/profil" className="ui-btn-secondary">
+                  Lihat Profil & Dokumen
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
       ) : (
         <div className="flex flex-col gap-5">
           {errorMessage ? <div className="ui-alert-error">{errorMessage}</div> : null}

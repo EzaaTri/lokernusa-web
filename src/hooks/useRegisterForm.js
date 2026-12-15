@@ -9,10 +9,7 @@ export function useRegisterForm() {
   const [form, setForm] = useState({
     role: 'pelamar',
     name: '',
-    company_name: '',
     email: '',
-    phone: '',
-    city: '',
     password: '',
     password_confirmation: '',
   })
@@ -28,12 +25,8 @@ export function useRegisterForm() {
   }
 
   const handleRoleChange = (role) => {
-    setForm((prev) => ({
-      ...prev,
-      role,
-      company_name: role === 'perusahaan' ? prev.company_name : '',
-    }))
-    setFieldErrors((prev) => ({ ...prev, role: undefined, company_name: undefined }))
+    setForm((prev) => ({ ...prev, role }))
+    setFieldErrors((prev) => ({ ...prev, role: undefined }))
   }
 
   const handleSubmit = async (event) => {
@@ -46,13 +39,8 @@ export function useRegisterForm() {
       role: form.role,
       name: form.name,
       email: form.email,
-      phone: form.phone || null,
-      city: form.city || null,
       password: form.password,
       password_confirmation: form.password_confirmation,
-    }
-    if (form.role === 'perusahaan') {
-      payload.company_name = form.company_name
     }
 
     try {

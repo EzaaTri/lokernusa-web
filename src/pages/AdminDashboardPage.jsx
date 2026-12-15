@@ -107,6 +107,7 @@ function AdminDashboardPage() {
             onSearchChange={state.setCompanySearch}
             onVerifiedFilterChange={state.setCompanyVerifiedFilter}
             onToggleVerify={state.toggleCompanyVerify}
+            onOpenDocument={state.openCompanyDocument}
           />
         ) : state.activeTab === 'jobs' ? (
           <AdminJobsTab

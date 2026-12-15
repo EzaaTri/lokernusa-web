@@ -87,6 +87,32 @@ function JobApplyPage() {
             <Link to={`/lowongan/${state.slug}`} className="ui-btn-secondary">Kembali ke Detail</Link>
           </div>
         </section>
+      ) : state.user?.profile_status?.is_complete === false ? (
+        <section className="ui-card mt-6">
+          <h2 className="font-display text-lg font-semibold text-foreground">
+            Lengkapi Data Profil Sebelum Melamar
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Agar perusahaan dapat mengenal dan menghubungi Anda, lengkapi data profil berikut terlebih dahulu:
+          </p>
+          <ul className="mt-4 list-disc space-y-1 rounded-xl border border-amber-200 bg-amber-50/70 py-3.5 pr-4 pl-8 text-sm text-amber-950">
+            {(state.user.profile_status?.missing_fields || []).map((field) => (
+              <li key={field}>{field}</li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              to="/lengkapi-profil"
+              state={{ returnTo: `/lowongan/${state.slug}/lamar` }}
+              className="ui-btn-primary"
+            >
+              Lengkapi Profil Sekarang
+            </Link>
+            <Link to={`/lowongan/${state.slug}`} className="ui-btn-secondary">
+              Kembali ke Detail
+            </Link>
+          </div>
+        </section>
       ) : (
         <form onSubmit={state.handleSubmit} className="ui-card mt-6 space-y-6">
           <div>

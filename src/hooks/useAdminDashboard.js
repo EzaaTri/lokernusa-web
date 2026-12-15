@@ -137,6 +137,20 @@ export function useAdminDashboard() {
     updateCategory: (id, payload) => runAction(id, () => adminService.updateCategory(id, payload)),
     deleteCategory: (id) => runAction(id, () => adminService.deleteCategory(id)),
     toggleCompanyVerify: (id) => runAction(id, () => adminService.toggleCompanyVerify(id)),
+    openCompanyDocument: async (company) => {
+      setBusyId(`doc-${company.id}`)
+      setErrorMessage('')
+      try {
+        await adminService.openCompanyVerificationDocument(
+          company.id,
+          company.verification_document_original_name || 'dokumen-verifikasi'
+        )
+      } catch (err) {
+        setErrorMessage(err.response?.data?.message || 'Gagal membuka dokumen verifikasi perusahaan.')
+      } finally {
+        setBusyId(null)
+      }
+    },
     updateJobStatus: (id, status) => runAction(id, () => adminService.updateJobStatus(id, status)),
     deleteJob: (id) => runAction(id, () => adminService.deleteJob(id)),
     createAdmin: (payload) => runAction('create-admin', () => adminService.createAdmin(payload)),

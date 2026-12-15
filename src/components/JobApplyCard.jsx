@@ -87,6 +87,28 @@ function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
             </Link>
           </div>
         </div>
+      ) : user?.profile_status?.is_complete === false ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
+            <p className="font-semibold text-amber-950">Lengkapi Profil Terlebih Dahulu</p>
+            <p className="mt-1 leading-relaxed">
+              Anda perlu melengkapi data berikut sebelum melamar pekerjaan:
+            </p>
+            <ul className="mt-1.5 list-disc pl-4">
+              {(user.profile_status?.missing_fields || []).map((field) => (
+                <li key={field}>{field}</li>
+              ))}
+            </ul>
+          </div>
+          <Link
+            to="/lengkapi-profil"
+            state={{ returnTo: `/lowongan/${slug}/lamar` }}
+            className="ui-btn-primary w-full text-xs"
+          >
+            Lengkapi Profil Sekarang
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
       ) : (
         <div className="mt-3 space-y-4">
           <p className="text-sm text-slate-600">

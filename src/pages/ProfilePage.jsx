@@ -129,9 +129,16 @@ function ProfilePage() {
               fieldErrors={profileFieldErrors}
               companyLogoPreview={state.companyLogoPreview}
               companyLogoInputRef={state.companyLogoInputRef}
+              verificationDocFile={state.verificationDocFile}
+              removeVerificationDoc={state.removeVerificationDoc}
+              verificationDocInputRef={state.verificationDocInputRef}
+              openingVerificationDoc={state.openingVerificationDoc}
               onChange={state.handleProfileChange}
               onSelectLogo={state.handleCompanyLogoSelect}
               onRemoveLogo={state.handleRemoveCompanyLogo}
+              onSelectVerificationDoc={state.handleVerificationDocSelect}
+              onRemoveVerificationDoc={state.handleRemoveVerificationDoc}
+              onOpenVerificationDoc={state.handleOpenVerificationDoc}
             />
           ) : null}
 

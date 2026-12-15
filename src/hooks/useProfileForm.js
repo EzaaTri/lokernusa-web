@@ -7,6 +7,7 @@ export function useProfileForm() {
   const avatarInputRef = useRef(null)
   const defaultCvInputRef = useRef(null)
   const companyLogoInputRef = useRef(null)
+  const verificationDocInputRef = useRef(null)
 
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -18,6 +19,8 @@ export function useProfileForm() {
     company_location: '',
     company_website: '',
     company_description: '',
+    verification_document_type: '',
+    verification_document_number: '',
   })
   const [avatarFile, setAvatarFile] = useState(null)
   const [avatarPreview, setAvatarPreview] = useState('')
@@ -26,6 +29,10 @@ export function useProfileForm() {
   const [companyLogoFile, setCompanyLogoFile] = useState(null)
   const [companyLogoPreview, setCompanyLogoPreview] = useState('')
   const [removeCompanyLogo, setRemoveCompanyLogo] = useState(false)
+
+  const [verificationDocFile, setVerificationDocFile] = useState(null)
+  const [removeVerificationDoc, setRemoveVerificationDoc] = useState(false)
+  const [openingVerificationDoc, setOpeningVerificationDoc] = useState(false)
 
   const [defaultCvFile, setDefaultCvFile] = useState(null)
   const [removeDefaultCv, setRemoveDefaultCv] = useState(false)
@@ -59,6 +66,8 @@ export function useProfileForm() {
       company_location: user.company?.location || '',
       company_website: user.company?.website || '',
       company_description: user.company?.description || '',
+      verification_document_type: user.company?.verification_document_type || '',
+      verification_document_number: user.company?.verification_document_number || '',
     })
     setAvatarPreview(user.avatar_url || '')
     setAvatarFile(null)
@@ -66,6 +75,8 @@ export function useProfileForm() {
     setCompanyLogoPreview(user.company?.logo_url || '')
     setCompanyLogoFile(null)
     setRemoveCompanyLogo(false)
+    setVerificationDocFile(null)
+    setRemoveVerificationDoc(false)
     setDefaultCvFile(null)
     setRemoveDefaultCv(false)
   }, [user])
@@ -128,6 +139,36 @@ export function useProfileForm() {
     if (companyLogoInputRef.current) companyLogoInputRef.current.value = ''
   }
 
+  const handleVerificationDocSelect = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setVerificationDocFile(file)
+    setRemoveVerificationDoc(false)
+    setProfileFieldErrors((prev) => ({ ...prev, verification_document: undefined }))
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleRemoveVerificationDoc = () => {
+    setVerificationDocFile(null)
+    setRemoveVerificationDoc(true)
+    if (verificationDocInputRef.current) verificationDocInputRef.current.value = ''
+  }
+
+  const handleOpenVerificationDoc = async () => {
+    setOpeningVerificationDoc(true)
+    setProfileError('')
+    try {
+      await authService.openVerificationDocument(
+        user?.company?.verification_document_original_name || 'dokumen-verifikasi'
+      )
+    } catch {
+      setProfileError('Gagal membuka dokumen verifikasi perusahaan.')
+    } finally {
+      setOpeningVerificationDoc(false)
+    }
+  }
+
   const handleDefaultCvSelect = (event) => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -183,18 +224,24 @@ export function useProfileForm() {
       formData.append('company_location', profileForm.company_location)
       formData.append('company_website', profileForm.company_website)
       formData.append('company_description', profileForm.company_description)
+      formData.append('verification_document_type', profileForm.verification_document_type)
+      formData.append('verification_document_number', profileForm.verification_document_number)
       if (companyLogoFile) formData.append('company_logo', companyLogoFile)
       else if (removeCompanyLogo) formData.append('remove_company_logo', '1')
+      if (verificationDocFile) formData.append('verification_document', verificationDocFile)
+      else if (removeVerificationDoc) formData.append('remove_verification_document', '1')
     }
 
     try {
       const data = await authService.updateProfile(formData)
       setUser(data.user)
       setProfileMessage(data.message || 'Profil berhasil diperbarui.')
+      return data.user
     } catch (error) {
       const res = error.response?.data
       setProfileFieldErrors(res?.errors || {})
       setProfileError(res?.message || 'Gagal memperbarui profil.')
+      return null
     } finally {
       setSavingProfile(false)
     }
@@ -250,9 +297,13 @@ export function useProfileForm() {
     avatarInputRef,
     defaultCvInputRef,
     companyLogoInputRef,
+    verificationDocInputRef,
     profileForm,
     avatarPreview,
     companyLogoPreview,
+    verificationDocFile,
+    removeVerificationDoc,
+    openingVerificationDoc,
     defaultCvFile,
     removeDefaultCv,
     openingDefaultCv,
@@ -276,6 +327,9 @@ export function useProfileForm() {
     handleOpenDefaultCv,
     handleCompanyLogoSelect,
     handleRemoveCompanyLogo,
+    handleVerificationDocSelect,
+    handleRemoveVerificationDoc,
+    handleOpenVerificationDoc,
     handleProfileSubmit,
     handlePasswordChange,
     handlePasswordSubmit,

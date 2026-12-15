@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
+  AlertTriangle,
   Bell,
   Briefcase,
   CheckCircle2,
@@ -8,6 +9,7 @@ import {
   PlusCircle,
   Search,
   Settings,
+  ShieldCheck,
   Users,
 } from 'lucide-react'
 import CompanyJobRow from '@/components/company/CompanyJobRow'
@@ -18,6 +20,10 @@ import { useCompanyDashboard } from '@/hooks/useCompanyDashboard'
 function CompanyDashboardPage() {
   const state = useCompanyDashboard()
   const { company, user, stats } = state
+  const profileStatus = user?.profile_status || {}
+  const isProfileComplete = profileStatus.is_complete !== false
+  const isVerified = Boolean(company?.is_verified || profileStatus.is_verified)
+  const canPostJobs = isProfileComplete && isVerified
 
   const navItems = [
     { id: 'jobs', label: 'Ringkasan & Lowongan', icon: Briefcase, to: '/perusahaan/dasbor', active: true },
@@ -44,14 +50,55 @@ function CompanyDashboardPage() {
       navItems={navItems}
       secondaryItems={secondaryItems}
       headerActions={
-        <Link to="/perusahaan/lowongan/buat" className={buttonVariants({ variant: 'default', size: 'sm' })}>
-          <Plus data-icon="inline-start" />
-          <span className="hidden sm:inline">Buat Lowongan</span>
-          <span className="sm:hidden">Buat</span>
-        </Link>
+        canPostJobs ? (
+          <Link to="/perusahaan/lowongan/buat" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+            <Plus data-icon="inline-start" />
+            <span className="hidden sm:inline">Buat Lowongan</span>
+            <span className="sm:hidden">Buat</span>
+          </Link>
+        ) : !isProfileComplete ? (
+          <Link to="/lengkapi-profil" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+            <ShieldCheck data-icon="inline-start" />
+            <span>Lengkapi Profil</span>
+          </Link>
+        ) : null
       }
     >
       <div className="flex flex-col gap-6">
+        {!isProfileComplete ? (
+          <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50/80 p-5">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
+              <div className="text-sm text-amber-950">
+                <p className="font-semibold">Lengkapi Profil & Dokumen Legalitas Perusahaan</p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-900">
+                  Anda belum dapat memasang lowongan sebelum data perusahaan dan dokumen legalitas dilengkapi serta diverifikasi oleh Admin. Data yang belum lengkap:
+                </p>
+                <p className="mt-1.5 text-xs font-medium text-amber-950">
+                  {(profileStatus.missing_fields || []).join(', ')}
+                </p>
+              </div>
+            </div>
+            <Link to="/lengkapi-profil" className="ui-btn-primary shrink-0 text-xs">
+              Lengkapi Sekarang
+            </Link>
+          </div>
+        ) : !isVerified ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/20 bg-primary-soft/60 p-5">
+            <div className="flex items-start gap-3">
+              <Clock className="mt-0.5 size-5 shrink-0 text-primary" />
+              <div className="text-sm text-foreground">
+                <p className="font-semibold">Dokumen Perusahaan Sedang Ditinjau Admin</p>
+                <p className="mt-1 text-xs leading-relaxed text-body-ink">
+                  Terima kasih telah melengkapi profil dan surat legalitas. Tombol pasang lowongan akan aktif otomatis segera setelah Admin menyetujui verifikasi perusahaan Anda.
+                </p>
+              </div>
+            </div>
+            <Link to="/profil" className="ui-btn-secondary shrink-0 text-xs">
+              Tinjau Dokumen
+            </Link>
+          </div>
+        ) : null}
         {state.flashMessage ? (
           <div className="ui-alert-success">
             <span className="inline-flex items-center gap-2">
