@@ -9,13 +9,13 @@ function VerifyOtpPage() {
     <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12">
       <div className="ui-card w-full">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <ShieldCheck className="h-6 w-6" />
+          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <ShieldCheck className="size-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">
             Verifikasi Email OTP
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Masukkan 6 digit kode OTP yang telah dikirim ke kotak masuk email Anda.
           </p>
         </div>
@@ -95,7 +95,7 @@ function VerifyOtpPage() {
                 : 'Kirim Ulang Kode OTP'}
           </button>
 
-          <Link to="/masuk" className="mt-2 text-xs font-semibold text-blue-600 hover:underline">
+          <Link to="/masuk" className="mt-2 text-xs font-semibold text-primary hover:text-primary-deep hover:underline">
             Kembali ke halaman Masuk
           </Link>
         </div>

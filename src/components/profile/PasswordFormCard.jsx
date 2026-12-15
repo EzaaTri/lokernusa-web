@@ -12,8 +12,8 @@ function PasswordFormCard({
   return (
     <form onSubmit={onSubmit} className="mt-8">
       <section className="ui-card">
-        <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
-          <KeyRound className="h-4 w-4 text-blue-600" />
+        <div className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
+          <KeyRound className="size-4 text-primary" />
           <h2>Ubah Kata Sandi</h2>
         </div>
 

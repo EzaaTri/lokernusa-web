@@ -13,7 +13,7 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
       value: stats.total_users || 0,
       sub: `${stats.total_applicants || 0} pelamar, ${stats.inactive_users || 0} nonaktif`,
       icon: Users,
-      color: 'text-blue-600',
+      color: 'text-primary',
       tab: 'users',
     },
     {
@@ -29,7 +29,7 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
       value: stats.total_jobs || 0,
       sub: `${stats.published_jobs || 0} sedang aktif tayang`,
       icon: Briefcase,
-      color: 'text-indigo-600',
+      color: 'text-primary',
       tab: 'jobs',
     },
     {
@@ -52,14 +52,14 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
               key={card.label}
               type="button"
               onClick={() => onNavigateTab(card.tab)}
-              className="ui-stat-card text-left transition hover:border-blue-300"
+              className="ui-stat-card cursor-pointer text-left transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-stripe-md"
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-600">{card.label}</span>
-                <Icon className={`h-5 w-5 ${card.color}`} />
+                <span className="text-xs font-medium text-muted-foreground">{card.label}</span>
+                <Icon className={`size-4.5 ${card.color}`} />
               </div>
-              <p className="mt-3 text-2xl font-bold text-slate-900">{card.value}</p>
-              <p className="mt-1 text-xs text-slate-500">{card.sub}</p>
+              <p className="tabular-figures mt-2.5 font-display text-2xl font-semibold text-foreground">{card.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{card.sub}</p>
             </button>
           )
         })}
@@ -67,12 +67,12 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="ui-card-compact p-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Briefcase className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center justify-between border-b border-border/80 pb-4">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
+              <Briefcase className="size-4 text-primary" />
               Lowongan Terbaru
             </h2>
-            <button type="button" onClick={() => onNavigateTab('jobs')} className="text-xs font-semibold text-blue-600 hover:underline">
+            <button type="button" onClick={() => onNavigateTab('jobs')} className="cursor-pointer text-xs font-semibold text-primary hover:text-primary-deep hover:underline">
               Kelola Semua
             </button>
           </div>
@@ -101,12 +101,12 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
         </section>
 
         <section className="ui-card-compact p-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <FolderKanban className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center justify-between border-b border-border/80 pb-4">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
+              <FolderKanban className="size-4 text-primary" />
               Pengguna Terbaru
             </h2>
-            <button type="button" onClick={() => onNavigateTab('users')} className="text-xs font-semibold text-blue-600 hover:underline">
+            <button type="button" onClick={() => onNavigateTab('users')} className="cursor-pointer text-xs font-semibold text-primary hover:text-primary-deep hover:underline">
               Kelola Semua
             </button>
           </div>

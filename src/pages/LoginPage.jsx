@@ -53,15 +53,15 @@ function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className="ui-card w-full shadow-stripe-md">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <LogIn className="h-6 w-6" />
+          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <LogIn className="size-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">
             Masuk ke LokerNusa
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Gunakan email dan kata sandi akun Anda untuk melanjutkan.
           </p>
         </div>
@@ -82,7 +82,7 @@ function LoginPage() {
               <Link
                 to="/verifikasi-otp"
                 state={{ email: unverifiedEmail, initialCooldown: 0 }}
-                className="inline-block font-semibold text-blue-700 underline"
+                className="inline-block font-semibold text-primary hover:text-primary-deep underline"
               >
                 Masukkan atau kirim ulang kode OTP sekarang
               </Link>
@@ -90,13 +90,13 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="email" className="ui-label">
               Email
             </label>
             <div className="relative mt-1.5">
-              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="email"
                 name="email"
@@ -105,28 +105,28 @@ function LoginPage() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="nama@email.com"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                className="ui-input-icon"
               />
             </div>
             {fieldErrors.email ? (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.email[0]}</p>
+              <p className="ui-field-error">{fieldErrors.email[0]}</p>
             ) : null}
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="password" className="ui-label">
                 Kata Sandi
               </label>
               <Link
                 to="/lupa-password"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                className="text-xs font-semibold text-primary hover:text-primary-deep hover:underline"
               >
                 Lupa kata sandi?
               </Link>
             </div>
             <div className="relative mt-1.5">
-              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="password"
                 name="password"
@@ -135,34 +135,34 @@ function LoginPage() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Masukkan kata sandi"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-11 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                className="ui-input-icon pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                 aria-label="Tampilkan atau sembunyikan kata sandi"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             {fieldErrors.password ? (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.password[0]}</p>
+              <p className="ui-field-error">{fieldErrors.password[0]}</p>
             ) : null}
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="ui-btn-primary mt-2 w-full"
           >
             {submitting ? 'Sedang masuk...' : 'Masuk'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Belum punya akun?{' '}
-          <Link to="/daftar" className="font-semibold text-blue-600 hover:text-blue-700">
+          <Link to="/daftar" className="font-semibold text-primary hover:text-primary-deep hover:underline">
             Daftar sekarang
           </Link>
         </p>

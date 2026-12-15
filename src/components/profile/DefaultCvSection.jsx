@@ -15,13 +15,13 @@ function DefaultCvSection({
   const displayName = defaultCvFile?.name || (hasSavedCv ? user?.default_cv_original_name : '')
 
   return (
-    <div className="mt-8 border-t border-slate-100 pt-6">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <FileText className="h-4 w-4 text-blue-600" />
+    <div className="mt-8 border-t border-border/80 pt-6">
+      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <FileText className="size-4 text-primary" />
         <span>CV Utama Pelamar</span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-canvas-soft p-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-slate-800">
             {displayName || 'Belum ada CV utama tersimpan'}
@@ -49,7 +49,7 @@ function DefaultCvSection({
               onClick={onOpenCv}
               className="ui-btn-secondary px-3 py-1.5 text-xs"
             >
-              <FileText className="h-3.5 w-3.5 text-blue-600" />
+              <FileText className="size-3.5 text-primary" />
               {openingCv ? 'Membuka...' : 'Lihat CV'}
             </button>
           ) : null}

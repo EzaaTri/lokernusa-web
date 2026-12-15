@@ -5,8 +5,8 @@ import { getCompanyInitials } from '../utils/jobFormatters'
 function CompanyInfoCard({ company }) {
   return (
     <section className="ui-card">
-      <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-        <Building2 className="h-4 w-4 text-blue-600" />
+      <div className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
+        <Building2 className="size-4 text-primary" />
         <h2>Tentang Perusahaan</h2>
       </div>
 
@@ -20,7 +20,7 @@ function CompanyInfoCard({ company }) {
         )}
         <div>
           {company?.slug ? (
-            <Link to={`/perusahaan/${company.slug}`} className="text-sm font-semibold text-slate-900 hover:text-blue-600">
+            <Link to={`/perusahaan/${company.slug}`} className="text-sm font-semibold text-foreground hover:text-primary">
               {company.name}
             </Link>
           ) : (
@@ -48,7 +48,7 @@ function CompanyInfoCard({ company }) {
               href={company.website}
               target="_blank"
               rel="noreferrer"
-              className="truncate text-blue-600 hover:underline"
+              className="truncate text-primary hover:text-primary-deep hover:underline"
             >
               {company.website}
             </a>

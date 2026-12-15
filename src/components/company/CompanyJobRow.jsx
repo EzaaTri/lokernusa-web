@@ -28,7 +28,7 @@ function CompanyJobRow({
           </span>
           <Link
             to={`/perusahaan/pelamar?job_vacancy_id=${job.id}`}
-            className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            className="tabular-figures inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-deep hover:bg-primary-soft/80"
           >
             <Users className="h-3 w-3" />
             {job.applications_count || 0} Pelamar
@@ -55,7 +55,7 @@ function CompanyJobRow({
 
         <Link
           to={`/perusahaan/lowongan/${job.id}/edit`}
-          className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100"
+          className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary-soft px-3.5 py-1.5 text-xs font-medium text-primary-deep transition hover:bg-primary-soft/80"
         >
           <FileEdit className="h-3.5 w-3.5" />
           Edit

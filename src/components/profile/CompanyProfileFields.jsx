@@ -12,13 +12,13 @@ function CompanyProfileFields({
   onRemoveLogo,
 }) {
   return (
-    <div className="mt-8 border-t border-slate-100 pt-6">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <Building2 className="h-4 w-4 text-blue-600" />
+    <div className="mt-8 border-t border-border/80 pt-6">
+      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <Building2 className="size-4 text-primary" />
         <span>Informasi Perusahaan</span>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-canvas-soft p-4">
         {companyLogoPreview ? (
           <img
             src={companyLogoPreview}

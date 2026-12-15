@@ -42,10 +42,10 @@ function CreateAdminForm({ busy, onCreateAdmin }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="ui-card-compact mb-6 space-y-4 border-blue-200 bg-blue-50/30 p-5">
+    <form onSubmit={handleSubmit} className="ui-card-compact mb-6 space-y-4 border-primary/25 bg-primary-soft/40 p-5">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <ShieldPlus className="h-4 w-4 text-blue-600" />
+        <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
+          <ShieldPlus className="size-4 text-primary" />
           Buat Akun Admin Baru
         </h3>
         <button type="button" onClick={() => setOpen(false)} className="text-slate-400 hover:text-slate-600">

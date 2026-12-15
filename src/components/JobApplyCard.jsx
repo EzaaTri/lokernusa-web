@@ -68,9 +68,9 @@ function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
             <p className="mt-2 text-xs text-slate-500">CV: {myApplication.cv_original_name}</p>
             <InterviewScheduleBox application={myApplication} compact />
             {myApplication.company_notes ? (
-              <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
-                <p className="font-semibold text-blue-700">Catatan Perusahaan</p>
-                <p className="mt-1 whitespace-pre-line">{myApplication.company_notes}</p>
+              <div className="mt-3 rounded-lg border border-primary/20 bg-primary-soft/60 p-3 text-xs text-foreground">
+                <p className="font-semibold text-primary-deep">Catatan Perusahaan</p>
+                <p className="mt-1 whitespace-pre-line text-body-ink">{myApplication.company_notes}</p>
               </div>
             ) : null}
           </div>
@@ -79,7 +79,7 @@ function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
 
           <div className="flex flex-col gap-2">
             <button type="button" disabled={openingCv} onClick={handleOpenCv} className="ui-btn-secondary w-full text-xs">
-              <FileText className="h-4 w-4 text-blue-600" />
+              <FileText className="size-4 text-primary" />
               {openingCv ? 'Membuka CV...' : 'Lihat CV Saya'}
             </button>
             <Link to="/lamaran-saya" className="ui-btn-primary w-full text-xs">

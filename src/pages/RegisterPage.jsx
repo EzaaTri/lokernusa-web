@@ -10,11 +10,11 @@ function RegisterPage() {
     <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-lg items-center px-4 py-12">
       <div className="ui-card w-full">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <UserPlus className="h-6 w-6" />
+          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <UserPlus className="size-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Buat Akun LokerNusa</h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">Buat Akun LokerNusa</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Pilih peran akun sesuai kebutuhan Anda lalu lengkapi data dasar.
           </p>
         </div>
@@ -23,29 +23,29 @@ function RegisterPage() {
           <button
             type="button"
             onClick={() => handleRoleChange('pelamar')}
-            className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+            className={`flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition ${
               form.role === 'pelamar'
-                ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                ? 'border-primary bg-primary-soft/70 ring-2 ring-primary/15'
+                : 'border-border bg-card hover:border-hairline-input'
             }`}
           >
-            <User className={`h-5 w-5 ${form.role === 'pelamar' ? 'text-blue-600' : 'text-slate-400'}`} />
-            <span className="mt-2 text-sm font-semibold text-slate-900">Pelamar</span>
-            <span className="mt-0.5 text-xs text-slate-500">Cari dan lamar pekerjaan</span>
+            <User className={`size-5 ${form.role === 'pelamar' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="mt-2 text-sm font-semibold text-foreground">Pelamar</span>
+            <span className="mt-0.5 text-xs text-muted-foreground">Cari dan lamar pekerjaan</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleRoleChange('perusahaan')}
-            className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+            className={`flex cursor-pointer flex-col items-start rounded-xl border p-4 text-left transition ${
               form.role === 'perusahaan'
-                ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
-                : 'border-slate-200 bg-white hover:border-slate-300'
+                ? 'border-primary bg-primary-soft/70 ring-2 ring-primary/15'
+                : 'border-border bg-card hover:border-hairline-input'
             }`}
           >
-            <Building2 className={`h-5 w-5 ${form.role === 'perusahaan' ? 'text-blue-600' : 'text-slate-400'}`} />
-            <span className="mt-2 text-sm font-semibold text-slate-900">Perusahaan</span>
-            <span className="mt-0.5 text-xs text-slate-500">Pasang lowongan dan rekrut</span>
+            <Building2 className={`size-5 ${form.role === 'perusahaan' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="mt-2 text-sm font-semibold text-foreground">Perusahaan</span>
+            <span className="mt-0.5 text-xs text-muted-foreground">Pasang lowongan dan rekrut</span>
           </button>
         </div>
 
@@ -145,9 +145,9 @@ function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Sudah punya akun?{' '}
-          <Link to="/masuk" className="font-semibold text-blue-600 hover:text-blue-700">Masuk di sini</Link>
+          <Link to="/masuk" className="font-semibold text-primary hover:text-primary-deep hover:underline">Masuk di sini</Link>
         </p>
       </div>
     </main>

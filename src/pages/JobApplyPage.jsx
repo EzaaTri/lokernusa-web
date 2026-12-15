@@ -41,7 +41,7 @@ function JobApplyPage() {
     <main className="page-container-form">
       <Link
         to={`/lowongan/${state.slug}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-600"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Detail Lowongan
@@ -103,7 +103,7 @@ function JobApplyPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="ui-label">Berkas CV berformat PDF maksimal 5 MB</label>
               {!state.hasDefaultCv ? (
-                <Link to="/profil" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link to="/profil" className="text-xs font-semibold text-primary hover:text-primary-deep hover:underline">
                   Simpan CV utama di Profil
                 </Link>
               ) : null}
@@ -114,14 +114,14 @@ function JobApplyPage() {
                 <button
                   type="button"
                   onClick={() => state.setCvMode('default')}
-                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                  className={`flex cursor-pointer flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     state.cvMode === 'default'
-                      ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-primary bg-primary-soft/70 ring-2 ring-primary/15'
+                      : 'border-border bg-card hover:border-hairline-input'
                   }`}
                 >
-                  <span className="text-sm font-semibold text-slate-900">Pakai CV Utama Profil</span>
-                  <span className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                  <span className="text-sm font-semibold text-foreground">Pakai CV Utama Profil</span>
+                  <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {state.user?.default_cv_original_name || 'cv-utama.pdf'}
                   </span>
                 </button>
@@ -129,14 +129,14 @@ function JobApplyPage() {
                 <button
                   type="button"
                   onClick={() => state.setCvMode('upload')}
-                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                  className={`flex cursor-pointer flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     state.cvMode === 'upload'
-                      ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-100'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-primary bg-primary-soft/70 ring-2 ring-primary/15'
+                      : 'border-border bg-card hover:border-hairline-input'
                   }`}
                 >
-                  <span className="text-sm font-semibold text-slate-900">Unggah CV PDF Baru</span>
-                  <span className="mt-0.5 text-xs text-slate-500">
+                  <span className="text-sm font-semibold text-foreground">Unggah CV PDF Baru</span>
+                  <span className="mt-0.5 text-xs text-muted-foreground">
                     Gunakan file khusus untuk lamaran ini
                   </span>
                 </button>
@@ -144,16 +144,16 @@ function JobApplyPage() {
             ) : null}
 
             {state.hasDefaultCv && state.cvMode === 'default' ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/40 px-4 py-3 text-xs text-slate-700">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft/50 px-4 py-3 text-xs text-body-ink">
                 <span className="inline-flex items-center gap-2 font-medium">
-                  <FileText className="h-4 w-4 text-blue-600" />
+                  <FileText className="size-4 text-primary" />
                   {state.user?.default_cv_original_name || 'cv-utama.pdf'}
                 </span>
                 <button
                   type="button"
                   disabled={state.openingDefaultCv}
                   onClick={state.handleOpenDefaultCv}
-                  className="font-semibold text-blue-700 hover:underline disabled:opacity-60"
+                  className="cursor-pointer font-semibold text-primary-deep hover:underline disabled:opacity-60"
                 >
                   {state.openingDefaultCv ? 'Membuka...' : 'Lihat Pratinjau CV'}
                 </button>
@@ -170,9 +170,9 @@ function JobApplyPage() {
                 <button
                   type="button"
                   onClick={() => state.cvInputRef.current?.click()}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm font-medium text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/40"
+                  className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-hairline-input bg-canvas-soft px-4 py-6 text-sm font-medium text-body-ink transition hover:border-primary hover:bg-primary-soft/40"
                 >
-                  <Upload className="h-5 w-5 text-blue-600" />
+                  <Upload className="size-5 text-primary" />
                   <span className="truncate">
                     {state.cvFile ? state.cvFile.name : 'Klik untuk memilih file CV PDF'}
                   </span>
@@ -201,8 +201,8 @@ function JobApplyPage() {
           <div className="border-t border-slate-100 pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                  <Globe className="h-4 w-4 text-blue-600" />
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <Globe className="size-4 text-primary" />
                   Tautan GitHub, Portofolio, atau Profil Lainnya
                 </h3>
                 <p className="text-xs text-slate-500">

@@ -42,7 +42,7 @@ function InterviewScheduleBox({ application, compact = false }) {
               href={location}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 break-all font-semibold text-blue-700 hover:underline"
+              className="inline-flex items-center gap-1 break-all font-semibold text-primary hover:text-primary-deep hover:underline"
             >
               {location}
               <ExternalLink className="h-3 w-3 shrink-0" />

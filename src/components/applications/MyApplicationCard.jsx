@@ -33,7 +33,7 @@ function MyApplicationCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {job?.slug ? (
-                <Link to={`/lowongan/${job.slug}`} className="text-base font-bold text-slate-900 hover:text-blue-600">
+                <Link to={`/lowongan/${job.slug}`} className="font-display text-base font-semibold text-foreground hover:text-primary">
                   {job.title}
                 </Link>
               ) : (
@@ -66,7 +66,7 @@ function MyApplicationCard({
             onClick={() => onOpenCv(application)}
             className="ui-btn-secondary px-3.5 py-2 text-xs"
           >
-            <FileText className="h-3.5 w-3.5 text-blue-600" />
+            <FileText className="size-3.5 text-primary" />
             {openingCv ? 'Membuka...' : 'Lihat CV'}
           </button>
 
@@ -126,7 +126,7 @@ function MyApplicationCard({
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary transition hover:border-primary/35 hover:bg-primary-soft"
               >
                 <Globe className="h-3.5 w-3.5 text-slate-400" />
                 <span>{link.label || 'Tautan'}</span>
@@ -140,12 +140,12 @@ function MyApplicationCard({
       <InterviewScheduleBox application={application} />
 
       {application.company_notes ? (
-        <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-blue-900">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
-            <MessageSquare className="h-3.5 w-3.5" />
+        <div className="mt-4 rounded-xl border border-primary/20 bg-primary-soft/60 p-4 text-sm text-foreground">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-deep">
+            <MessageSquare className="size-3.5" />
             <span>Catatan dari Perusahaan</span>
           </div>
-          <p className="mt-1 whitespace-pre-line">{application.company_notes}</p>
+          <p className="mt-1 whitespace-pre-line text-body-ink">{application.company_notes}</p>
         </div>
       ) : null}
     </article>

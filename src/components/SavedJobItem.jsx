@@ -34,7 +34,7 @@ function SavedJobItem({ item, removing, onRemove }) {
             {item.is_available && job?.slug ? (
               <Link
                 to={`/lowongan/${job.slug}`}
-                className="text-base font-bold text-slate-900 hover:text-blue-600"
+                className="font-display text-base font-semibold text-foreground hover:text-primary"
               >
                 {job.title}
               </Link>

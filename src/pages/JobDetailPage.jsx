@@ -79,7 +79,7 @@ function JobDetailPage() {
 
   return (
     <main className="page-container">
-      <Link to="/lowongan" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-600">
+      <Link to="/lowongan" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Daftar Lowongan
       </Link>
@@ -104,21 +104,21 @@ function JobDetailPage() {
                     <span className="ui-badge-emerald">{getWorkModeLabel(job.work_mode)}</span>
                   </div>
 
-                  <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                     {job.title}
                   </h1>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     {company?.slug ? (
-                      <Link to={`/perusahaan/${company.slug}`} className="font-medium text-slate-800 hover:text-blue-600 hover:underline">
+                      <Link to={`/perusahaan/${company.slug}`} className="font-medium text-body-ink hover:text-primary hover:underline">
                         {company.name}
                       </Link>
                     ) : (
-                      <span className="font-medium text-slate-800">{company?.name}</span>
+                      <span className="font-medium text-body-ink">{company?.name}</span>
                     )}
                     {company?.is_verified ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary-deep">
+                        <CheckCircle2 className="size-3.5" />
                         Terverifikasi
                       </span>
                     ) : null}
@@ -129,36 +129,36 @@ function JobDetailPage() {
               <BookmarkButton slug={job.slug} initialSaved={job.is_saved} variant="button" />
             </div>
 
-            <div className="mt-6 grid gap-3 border-t border-slate-100 pt-6 sm:grid-cols-2">
+            <div className="mt-6 grid gap-3 border-t border-border/80 pt-6 sm:grid-cols-2">
               <div className="ui-info-tile">
-                <MapPin className="h-5 w-5 shrink-0 text-blue-600" />
+                <MapPin className="size-5 shrink-0 text-primary" />
                 <div>
-                  <p className="text-xs text-slate-500">Lokasi Kerja</p>
-                  <p className="text-sm font-semibold text-slate-900">{job.location}</p>
+                  <p className="text-xs text-muted-foreground">Lokasi Kerja</p>
+                  <p className="text-sm font-semibold text-foreground">{job.location}</p>
                 </div>
               </div>
 
               <div className="ui-info-tile">
-                <Wallet className="h-5 w-5 shrink-0 text-blue-600" />
+                <Wallet className="size-5 shrink-0 text-primary" />
                 <div>
-                  <p className="text-xs text-slate-500">Estimasi Gaji</p>
-                  <p className="text-sm font-semibold text-slate-900">{formatSalaryRange(job)}</p>
+                  <p className="text-xs text-muted-foreground">Estimasi Gaji</p>
+                  <p className="tabular-figures text-sm font-semibold text-foreground">{formatSalaryRange(job)}</p>
                 </div>
               </div>
 
               <div className="ui-info-tile">
-                <Calendar className="h-5 w-5 shrink-0 text-blue-600" />
+                <Calendar className="size-5 shrink-0 text-primary" />
                 <div>
-                  <p className="text-xs text-slate-500">Batas Lamaran</p>
-                  <p className="text-sm font-semibold text-slate-900">{formatIndonesianDate(job.deadline)}</p>
+                  <p className="text-xs text-muted-foreground">Batas Lamaran</p>
+                  <p className="tabular-figures text-sm font-semibold text-foreground">{formatIndonesianDate(job.deadline)}</p>
                 </div>
               </div>
 
               <div className="ui-info-tile">
-                <Clock className="h-5 w-5 shrink-0 text-blue-600" />
+                <Clock className="size-5 shrink-0 text-primary" />
                 <div>
-                  <p className="text-xs text-slate-500">Ditayangkan</p>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-xs text-muted-foreground">Ditayangkan</p>
+                  <p className="tabular-figures text-sm font-semibold text-foreground">
                     {formatIndonesianDate(job.published_at || job.created_at)}
                   </p>
                 </div>
@@ -191,10 +191,10 @@ function JobDetailPage() {
         <section className="mt-12">
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-5 w-5 text-blue-600" />
-              <h2 className="text-xl font-bold text-slate-900">Lowongan Serupa</h2>
+              <Briefcase className="size-5 text-primary" />
+              <h2 className="font-display text-xl font-semibold text-foreground">Lowongan Serupa</h2>
             </div>
-            <Link to={`/lowongan?category=${job.category?.slug || ''}`} className="text-sm font-semibold text-blue-600 hover:underline">
+            <Link to={`/lowongan?category=${job.category?.slug || ''}`} className="text-sm font-semibold text-primary hover:text-primary-deep hover:underline">
               Lihat semua
             </Link>
           </div>

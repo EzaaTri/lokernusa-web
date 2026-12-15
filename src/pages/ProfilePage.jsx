@@ -40,8 +40,8 @@ function ProfilePage() {
 
           {state.profileError ? <div className="ui-alert-error mt-5">{state.profileError}</div> : null}
 
-          <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <User className="h-4 w-4 text-blue-600" />
+          <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-foreground">
+            <User className="size-4 text-primary" />
             <span>Biodata Akun</span>
           </div>
 

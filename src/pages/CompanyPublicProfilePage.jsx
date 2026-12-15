@@ -63,7 +63,7 @@ function CompanyPublicProfilePage() {
 
   return (
     <main className="page-container">
-      <Link to="/lowongan" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-blue-600">
+      <Link to="/lowongan" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Daftar Lowongan
       </Link>
@@ -82,8 +82,8 @@ function CompanyPublicProfilePage() {
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="page-title">{company.name}</h1>
               {company.is_verified ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-deep">
+                  <CheckCircle2 className="size-3.5" />
                   Perusahaan Terverifikasi
                 </span>
               ) : null}
@@ -107,7 +107,7 @@ function CompanyPublicProfilePage() {
                   href={company.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:text-primary-deep hover:underline"
                 >
                   <Globe className="h-4 w-4" />
                   {company.website}
@@ -116,9 +116,9 @@ function CompanyPublicProfilePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-blue-100 bg-blue-50/70 px-5 py-3 text-center">
-            <p className="text-2xl font-bold text-blue-700">{jobs.length}</p>
-            <p className="text-xs font-medium text-blue-700">Lowongan Aktif</p>
+          <div className="rounded-xl border border-primary/15 bg-primary-soft/70 px-5 py-3 text-center">
+            <p className="tabular-figures font-display text-2xl font-semibold text-primary-deep">{jobs.length}</p>
+            <p className="text-xs font-medium text-primary-deep">Lowongan Aktif</p>
           </div>
         </div>
 
@@ -132,8 +132,8 @@ function CompanyPublicProfilePage() {
 
       <section className="mt-10">
         <div className="mb-5 flex items-center gap-2">
-          <Briefcase className="h-5 w-5 text-blue-600" />
-          <h2 className="text-xl font-bold text-slate-900">Lowongan Aktif dari {company.name}</h2>
+          <Briefcase className="size-5 text-primary" />
+          <h2 className="font-display text-xl font-semibold text-foreground">Lowongan Aktif dari {company.name}</h2>
         </div>
 
         {jobs.length === 0 ? (

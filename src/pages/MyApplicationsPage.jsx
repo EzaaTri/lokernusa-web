@@ -28,10 +28,10 @@ function MyApplicationsPage() {
           <button
             type="button"
             onClick={() => state.handleFilterChange('')}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${
               state.statusFilter === ''
-                ? 'bg-blue-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-primary text-primary-foreground shadow-stripe-sm'
+                : 'border border-border bg-card text-body-ink hover:bg-canvas-soft'
             }`}
           >
             Semua
@@ -41,10 +41,10 @@ function MyApplicationsPage() {
               key={opt.value}
               type="button"
               onClick={() => state.handleFilterChange(opt.value)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${
                 state.statusFilter === opt.value
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'bg-primary text-primary-foreground shadow-stripe-sm'
+                  : 'border border-border bg-card text-body-ink hover:bg-canvas-soft'
               }`}
             >
               {opt.label}
