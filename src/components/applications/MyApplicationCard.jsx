@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Calendar, ExternalLink, FileText, Globe, MapPin, MessageSquare, Trash2 } from 'lucide-react'
 import { getApplicationStatusMeta } from '../../utils/applicationFormatters'
 import { formatIndonesianDate, getCompanyInitials } from '../../utils/jobFormatters'
+import InterviewScheduleBox from './InterviewScheduleBox'
 
 function MyApplicationCard({
   application,
@@ -135,6 +136,8 @@ function MyApplicationCard({
           </div>
         )
       })()}
+
+      <InterviewScheduleBox application={application} />
 
       {application.company_notes ? (
         <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-blue-900">

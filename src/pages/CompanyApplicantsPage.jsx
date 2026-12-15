@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Search, Users } from 'lucide-react'
+import { ArrowLeft, Download, Search, Users } from 'lucide-react'
 import ApplicantCard from '../components/company/ApplicantCard'
 import { useCompanyApplicants } from '../hooks/useCompanyApplicants'
 import { APPLICATION_STATUS_OPTIONS } from '../utils/applicationFormatters'
@@ -21,9 +21,20 @@ function CompanyApplicantsPage() {
             Tinjau profil pelamar, buka CV PDF, perbarui tahapan seleksi, dan kirim catatan.
           </p>
         </div>
-        <span className="rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
-          Total: {state.meta.total} pelamar
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
+            Total: {state.meta.total} pelamar
+          </span>
+          <button
+            type="button"
+            disabled={state.exportingCsv || state.meta.total === 0}
+            onClick={state.handleExportCsv}
+            className="ui-btn-secondary py-2 text-xs shadow-sm"
+          >
+            <Download className="h-4 w-4 text-blue-600" />
+            {state.exportingCsv ? 'Mengekspor...' : 'Ekspor CSV'}
+          </button>
+        </div>
       </div>
 
       <section className="ui-card mt-6 p-5">
@@ -98,7 +109,7 @@ function CompanyApplicantsPage() {
                 }
               }
               saving={state.savingId === application.id}
-              saved={state.savedId === application.id}
+              savedMessage={state.savedNotice.id === application.id ? state.savedNotice.message : ''}
               openingCv={state.openingCvId === application.id}
               onDraftChange={state.handleDraftChange}
               onSaveStatus={state.handleSaveStatus}

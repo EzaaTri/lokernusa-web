@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, FileText, Send } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { applicationService } from '../services/applicationService'
 import { getApplicationStatusMeta } from '../utils/applicationFormatters'
+import InterviewScheduleBox from './applications/InterviewScheduleBox'
 
 function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
   const { user, isAuthenticated } = useAuth()
@@ -65,6 +66,7 @@ function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-500">CV: {myApplication.cv_original_name}</p>
+            <InterviewScheduleBox application={myApplication} compact />
             {myApplication.company_notes ? (
               <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
                 <p className="font-semibold text-blue-700">Catatan Perusahaan</p>

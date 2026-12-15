@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { applicationService } from '../services/applicationService'
+import { toDateTimeLocalInput } from '../utils/applicationFormatters'
 
 export function useCompanyApplicants() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -18,8 +19,9 @@ export function useCompanyApplicants() {
   const [errorMessage, setErrorMessage] = useState('')
   const [draftEdits, setDraftEdits] = useState({})
   const [savingId, setSavingId] = useState(null)
-  const [savedId, setSavedId] = useState(null)
+  const [savedNotice, setSavedNotice] = useState({ id: null, message: '' })
   const [openingCvId, setOpeningCvId] = useState(null)
+  const [exportingCsv, setExportingCsv] = useState(false)
 
   const loadApplicants = useCallback(async () => {
     setLoading(true)
@@ -42,6 +44,9 @@ export function useCompanyApplicants() {
         initialDrafts[item.id] = {
           status: item.status,
           company_notes: item.company_notes || '',
+          interview_scheduled_at: toDateTimeLocalInput(item.interview_scheduled_at),
+          interview_type: item.interview_type || 'online',
+          interview_location: item.interview_location || '',
         }
       })
       setDraftEdits(initialDrafts)
@@ -88,7 +93,9 @@ export function useCompanyApplicants() {
         [field]: value,
       },
     }))
-    if (savedId === applicationId) setSavedId(null)
+    if (savedNotice.id === applicationId) {
+      setSavedNotice({ id: null, message: '' })
+    }
   }
 
   const handleSaveStatus = async (applicationId) => {
@@ -97,17 +104,30 @@ export function useCompanyApplicants() {
 
     setSavingId(applicationId)
     setErrorMessage('')
-    setSavedId(null)
+    setSavedNotice({ id: null, message: '' })
+
+    const payload = {
+      status: draft.status,
+      company_notes: draft.company_notes || null,
+    }
+
+    if (draft.status === 'interview') {
+      payload.interview_scheduled_at = draft.interview_scheduled_at
+        ? new Date(draft.interview_scheduled_at).toISOString()
+        : null
+      payload.interview_type = draft.interview_type || 'online'
+      payload.interview_location = draft.interview_location?.trim() || null
+    }
 
     try {
-      const data = await applicationService.updateApplicationStatus(applicationId, {
-        status: draft.status,
-        company_notes: draft.company_notes || null,
-      })
+      const data = await applicationService.updateApplicationStatus(applicationId, payload)
       setApplications((prev) =>
         prev.map((item) => (item.id === applicationId ? data.application : item))
       )
-      setSavedId(applicationId)
+      setSavedNotice({
+        id: applicationId,
+        message: data.message || 'Status tersimpan.',
+      })
     } catch (error) {
       setErrorMessage(error.response?.data?.message || 'Gagal memperbarui status lamaran.')
     } finally {
@@ -127,6 +147,22 @@ export function useCompanyApplicants() {
     }
   }
 
+  const handleExportCsv = async () => {
+    setExportingCsv(true)
+    setErrorMessage('')
+    try {
+      await applicationService.exportCompanyApplicationsCsv({
+        job_vacancy_id: jobFilter,
+        status: statusFilter,
+        search: searchTerm.trim(),
+      })
+    } catch {
+      setErrorMessage('Gagal mengekspor daftar pelamar ke CSV.')
+    } finally {
+      setExportingCsv(false)
+    }
+  }
+
   return {
     applications,
     companyJobs,
@@ -139,8 +175,9 @@ export function useCompanyApplicants() {
     errorMessage,
     draftEdits,
     savingId,
-    savedId,
+    savedNotice,
     openingCvId,
+    exportingCsv,
     setPage,
     handleJobFilterChange,
     handleStatusFilterChange,
@@ -148,5 +185,6 @@ export function useCompanyApplicants() {
     handleDraftChange,
     handleSaveStatus,
     handleOpenCv,
+    handleExportCsv,
   }
 }

@@ -12,6 +12,7 @@ import {
 import {
   APPLICATION_STATUS_OPTIONS,
   getApplicationStatusMeta,
+  INTERVIEW_TYPE_OPTIONS,
 } from '../../utils/applicationFormatters'
 import { formatIndonesianDate } from '../../utils/jobFormatters'
 
@@ -19,7 +20,7 @@ function ApplicantCard({
   application,
   draft,
   saving,
-  saved,
+  savedMessage,
   openingCv,
   onDraftChange,
   onSaveStatus,
@@ -150,6 +151,65 @@ function ApplicantCard({
               </select>
             </div>
 
+            {draft.status === 'interview' ? (
+              <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                <p className="text-xs font-semibold text-amber-800">Jadwal Wawancara</p>
+
+                <div>
+                  <label htmlFor={`schedule-${application.id}`} className="ui-label-xs">
+                    Tanggal dan Jam
+                  </label>
+                  <input
+                    id={`schedule-${application.id}`}
+                    type="datetime-local"
+                    value={draft.interview_scheduled_at || ''}
+                    onChange={(e) =>
+                      onDraftChange(application.id, 'interview_scheduled_at', e.target.value)
+                    }
+                    className="ui-input py-1.5 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor={`itype-${application.id}`} className="ui-label-xs">
+                    Tipe Wawancara
+                  </label>
+                  <select
+                    id={`itype-${application.id}`}
+                    value={draft.interview_type || 'online'}
+                    onChange={(e) =>
+                      onDraftChange(application.id, 'interview_type', e.target.value)
+                    }
+                    className="ui-input py-1.5 text-xs"
+                  >
+                    {INTERVIEW_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor={`iloc-${application.id}`} className="ui-label-xs">
+                    {draft.interview_type === 'onsite' ? 'Alamat Lokasi Kantor' : 'Tautan Google Meet atau Zoom'}
+                  </label>
+                  <input
+                    id={`iloc-${application.id}`}
+                    type="text"
+                    value={draft.interview_location || ''}
+                    onChange={(e) =>
+                      onDraftChange(application.id, 'interview_location', e.target.value)
+                    }
+                    placeholder={
+                      draft.interview_type === 'onsite'
+                        ? 'Contoh: Gedung Menara Lt. 5, Jakarta Selatan'
+                        : 'https://meet.google.com/xxx-xxxx-xxx'
+                    }
+                    className="ui-input py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+            ) : null}
+
             <div>
               <label htmlFor={`notes-${application.id}`} className="ui-label-xs">
                 Catatan untuk Pelamar
@@ -165,10 +225,10 @@ function ApplicantCard({
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-1">
-              {saved ? (
+              {savedMessage ? (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Tersimpan
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>{savedMessage}</span>
                 </span>
               ) : (
                 <span />

@@ -6,6 +6,38 @@ export const APPLICATION_STATUS_OPTIONS = [
   { value: 'rejected', label: 'Ditolak' },
 ]
 
+export const INTERVIEW_TYPE_OPTIONS = [
+  { value: 'online', label: 'Online' },
+  { value: 'onsite', label: 'Tatap Muka' },
+]
+
+export function getInterviewTypeLabel(type) {
+  if (type === 'onsite') return 'Tatap Muka'
+  return 'Online'
+}
+
+export function formatInterviewDateTime(dateString) {
+  if (!dateString) return '-'
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return dateString
+  return `${new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)} WIB`
+}
+
+export function toDateTimeLocalInput(dateString) {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 export function getApplicationStatusMeta(status) {
   switch (status) {
     case 'submitted':
