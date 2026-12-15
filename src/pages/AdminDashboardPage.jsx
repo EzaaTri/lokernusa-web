@@ -1,68 +1,139 @@
 import { Link } from 'react-router-dom'
-import { Building2, FolderKanban, Settings, ShieldCheck, Users } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import {
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  FolderKanban,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
+import AdminCategoriesTab from '../components/admin/AdminCategoriesTab'
+import AdminCompaniesTab from '../components/admin/AdminCompaniesTab'
+import AdminJobsTab from '../components/admin/AdminJobsTab'
+import AdminOverviewTab from '../components/admin/AdminOverviewTab'
+import AdminUsersTab from '../components/admin/AdminUsersTab'
+import { useAdminDashboard } from '../hooks/useAdminDashboard'
+
+const TABS = [
+  { id: 'overview', label: 'Ringkasan', icon: LayoutDashboard },
+  { id: 'categories', label: 'Kategori', icon: FolderKanban },
+  { id: 'companies', label: 'Perusahaan', icon: Building2 },
+  { id: 'jobs', label: 'Lowongan', icon: Briefcase },
+  { id: 'users', label: 'Pengguna', icon: Users },
+]
 
 function AdminDashboardPage() {
-  const { user } = useAuth()
+  const state = useAdminDashboard()
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <main className="page-container">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Dasbor Admin
+            Dasbor Admin LokerNusa
           </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Halo, {user?.name}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Panel kendali utama untuk mengelola kategori, verifikasi perusahaan, dan pengguna.
+          <h1 className="page-title mt-3">Halo, {state.currentUser?.name}</h1>
+          <p className="page-subtitle">
+            Kelola kategori pekerjaan, verifikasi perusahaan, moderasi lowongan, dan akun pengguna.
           </p>
         </div>
 
-        <Link
-          to="/profil"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
-        >
+        <Link to="/profil" className="ui-btn-secondary shadow-sm">
           <Settings className="h-4 w-4" />
           Pengaturan Profil
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Master Kategori</span>
-            <FolderKanban className="h-5 w-5 text-blue-600" />
-          </div>
-          <p className="mt-3 text-base font-bold text-slate-900">Siap di Tahap 3 dan 6</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Kelola daftar kategori pekerjaan agar pencarian lowongan rapi.
-          </p>
-        </div>
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+        {TABS.map((tab) => {
+          const Icon = tab.icon
+          const active = state.activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => state.handleTabChange(tab.id)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                active
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          )
+        })}
+      </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Moderasi Perusahaan</span>
-            <Building2 className="h-5 w-5 text-emerald-600" />
-          </div>
-          <p className="mt-3 text-base font-bold text-slate-900">Siap di Tahap 6</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Verifikasi akun perusahaan dan tinjau lowongan yang dipublikasikan.
-          </p>
+      {state.flashMessage ? (
+        <div className="ui-alert-success mt-5">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            {state.flashMessage}
+          </span>
+          <button type="button" onClick={() => state.setFlashMessage('')} className="text-xs font-semibold hover:underline">
+            Tutup
+          </button>
         </div>
+      ) : null}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-600">Manajemen Pengguna</span>
-            <Users className="h-5 w-5 text-amber-600" />
-          </div>
-          <p className="mt-3 text-base font-bold text-slate-900">Siap di Tahap 6</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Pantau seluruh akun pelamar dan perusahaan yang terdaftar di LokerNusa.
-          </p>
-        </div>
+      {state.errorMessage ? <div className="ui-alert-error mt-5">{state.errorMessage}</div> : null}
+
+      <div className="mt-6">
+        {state.loading ? (
+          <div className="h-64 animate-pulse rounded-3xl border border-slate-200 bg-white" />
+        ) : state.activeTab === 'overview' ? (
+          <AdminOverviewTab overview={state.overview} onNavigateTab={state.handleTabChange} />
+        ) : state.activeTab === 'categories' ? (
+          <AdminCategoriesTab
+            categories={state.categories}
+            search={state.categorySearch}
+            busyId={state.busyId}
+            onSearchChange={state.setCategorySearch}
+            onCreate={state.createCategory}
+            onUpdate={state.updateCategory}
+            onDelete={state.deleteCategory}
+          />
+        ) : state.activeTab === 'companies' ? (
+          <AdminCompaniesTab
+            companies={state.companies}
+            search={state.companySearch}
+            verifiedFilter={state.companyVerifiedFilter}
+            busyId={state.busyId}
+            onSearchChange={state.setCompanySearch}
+            onVerifiedFilterChange={state.setCompanyVerifiedFilter}
+            onToggleVerify={state.toggleCompanyVerify}
+          />
+        ) : state.activeTab === 'jobs' ? (
+          <AdminJobsTab
+            jobs={state.jobs}
+            search={state.jobSearch}
+            statusFilter={state.jobStatusFilter}
+            busyId={state.busyId}
+            onSearchChange={state.setJobSearch}
+            onStatusFilterChange={state.setJobStatusFilter}
+            onUpdateStatus={state.updateJobStatus}
+            onDeleteJob={state.deleteJob}
+          />
+        ) : (
+          <AdminUsersTab
+            currentUserId={state.currentUser?.id}
+            users={state.users}
+            search={state.userSearch}
+            roleFilter={state.userRoleFilter}
+            activeFilter={state.userActiveFilter}
+            busyId={state.busyId}
+            onSearchChange={state.setUserSearch}
+            onRoleFilterChange={state.setUserRoleFilter}
+            onActiveFilterChange={state.setUserActiveFilter}
+            onToggleActive={state.toggleUserActive}
+            onDeleteUser={state.deleteUser}
+          />
+        )}
       </div>
     </main>
   )
