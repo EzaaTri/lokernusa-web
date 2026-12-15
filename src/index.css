@@ -1,8 +1,125 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "./styles/ui.css";
 
+:root {
+  /* Jobright DESIGN.md palette mapped onto shadcn/ui semantic roles */
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f5;
+  --secondary-foreground: #000000;
+  --muted: #f2f4f5;
+  --muted-foreground: #59626e;
+  --accent: #ecffe0;
+  --accent-foreground: #000000;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #000000;
+
+  /* Custom Jobright DESIGN.md brand tokens */
+  --brand-mint: #00f0a0;
+  --brand-mint-hover: #00dc92;
+  --brand-mint-foreground: #000000;
+  --canvas-mint: #ecffe0;
+  --surface-soft: #f2f4f5;
+  --ink-muted: #86909c;
+
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-mint-hover: var(--brand-mint-hover);
+  --color-brand-mint-foreground: var(--brand-mint-foreground);
+  --color-canvas-mint: var(--canvas-mint);
+  --color-surface-soft: var(--surface-soft);
+  --color-ink-muted: var(--ink-muted);
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Titillium Web", "Inter", system-ui, sans-serif;
+  --font-heading: var(--font-display);
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-3xl: 40px;
+}
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.5vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.8vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@utility type-h4 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
 @layer base {
+  * {
+    @apply border-border;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
   }
 }
