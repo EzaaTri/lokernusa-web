@@ -1,35 +1,46 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import GuestRoute from './components/GuestRoute'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { NotificationProvider } from './context/NotificationContext'
-import AdminDashboardPage from './pages/AdminDashboardPage'
-import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
-import CompanyDashboardPage from './pages/CompanyDashboardPage'
-import CompanyJobFormPage from './pages/CompanyJobFormPage'
-import CompanyPublicProfilePage from './pages/CompanyPublicProfilePage'
-import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
-import JobApplyPage from './pages/JobApplyPage'
-import JobDetailPage from './pages/JobDetailPage'
-import JobsPage from './pages/JobsPage'
-import LoginPage from './pages/LoginPage'
-import MyApplicationsPage from './pages/MyApplicationsPage'
-import NotificationsPage from './pages/NotificationsPage'
-import ProfilePage from './pages/ProfilePage'
-import RegisterPage from './pages/RegisterPage'
-import ResetPasswordPage from './pages/ResetPasswordPage'
-import SavedJobsPage from './pages/SavedJobsPage'
-import VerifyOtpPage from './pages/VerifyOtpPage'
+
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'))
+const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'))
+const CompanyJobFormPage = lazy(() => import('./pages/CompanyJobFormPage'))
+const CompanyPublicProfilePage = lazy(() => import('./pages/CompanyPublicProfilePage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const JobApplyPage = lazy(() => import('./pages/JobApplyPage'))
+const JobDetailPage = lazy(() => import('./pages/JobDetailPage'))
+const JobsPage = lazy(() => import('./pages/JobsPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const MyApplicationsPage = lazy(() => import('./pages/MyApplicationsPage'))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const SavedJobsPage = lazy(() => import('./pages/SavedJobsPage'))
+const VerifyOtpPage = lazy(() => import('./pages/VerifyOtpPage'))
+
+function PageFallback() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="h-44 animate-pulse rounded-3xl border border-slate-200 bg-white" />
+    </div>
+  )
+}
 
 function App() {
   return (
     <AuthProvider>
       <NotificationProvider>
         <div className="min-h-screen bg-slate-50 text-slate-900">
-        <Navbar />
-        <Routes>
+          <Navbar />
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
           <Route path="/perusahaan/:slug" element={<CompanyPublicProfilePage />} />
@@ -155,7 +166,8 @@ function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            </Routes>
+          </Suspense>
         </div>
       </NotificationProvider>
     </AuthProvider>

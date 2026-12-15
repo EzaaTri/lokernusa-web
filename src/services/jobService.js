@@ -3,6 +3,7 @@ import api from './api'
 const CATEGORIES_CACHE_TTL_MS = 60000
 let categoriesCache = { data: null, expiresAt: 0 }
 let categoriesInFlight = null
+const publicJobsInFlight = new Map()
 
 export const jobService = {
   invalidateCategoriesCache() {
@@ -35,11 +36,25 @@ export const jobService = {
   },
 
   async getPublicJobs(params = {}) {
-    const cleanParams = Object.fromEntries(
-      Object.entries(params).filter(([, value]) => value !== '' && value !== null && value !== undefined)
-    )
-    const response = await api.get('/jobs', { params: cleanParams })
-    return response.data
+    const cleanEntries = Object.entries(params)
+      .filter(([, value]) => value !== '' && value !== null && value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b))
+    const cleanParams = Object.fromEntries(cleanEntries)
+    const requestKey = JSON.stringify(cleanParams)
+
+    if (publicJobsInFlight.has(requestKey)) {
+      return publicJobsInFlight.get(requestKey)
+    }
+
+    const request = api
+      .get('/jobs', { params: cleanParams })
+      .then((response) => response.data)
+      .finally(() => {
+        publicJobsInFlight.delete(requestKey)
+      })
+
+    publicJobsInFlight.set(requestKey, request)
+    return request
   },
 
   async getPublicJobDetail(slug) {

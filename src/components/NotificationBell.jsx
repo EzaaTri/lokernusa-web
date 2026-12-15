@@ -44,12 +44,15 @@ function NotificationBell() {
       <button
         type="button"
         onClick={handleToggle}
-        aria-label="Notifikasi"
+        aria-label={unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'}
         className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
       >
-        <Bell className="h-4.5 w-4.5" />
+        <Bell className="h-4.5 w-4.5" aria-hidden="true" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs">
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs"
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         ) : null}

@@ -136,18 +136,25 @@ function HomePage() {
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              to={`/lowongan?category=${category.slug}`}
-              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/30"
-            >
-              <span className="truncate text-sm font-semibold text-slate-800">{category.name}</span>
-              <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                {category.active_jobs_count || 0}
-              </span>
-            </Link>
-          ))}
+          {loading && categories.length === 0
+            ? [1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+                <div
+                  key={item}
+                  className="h-[50px] animate-pulse rounded-2xl border border-slate-200 bg-white px-4 py-3.5"
+                />
+              ))
+            : categories.map((category) => (
+                <Link
+                  key={category.id}
+                  to={`/lowongan?category=${category.slug}`}
+                  className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/30"
+                >
+                  <span className="truncate text-sm font-semibold text-slate-800">{category.name}</span>
+                  <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                    {category.active_jobs_count || 0}
+                  </span>
+                </Link>
+              ))}
         </div>
       </section>
 
