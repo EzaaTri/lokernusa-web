@@ -40,8 +40,8 @@ function ForgotPasswordPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12">
-      <div className="ui-card w-full">
+    <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12 sm:py-16">
+      <div className="w-full">
         <div className="text-center">
           <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
             <KeyRound className="size-6" />

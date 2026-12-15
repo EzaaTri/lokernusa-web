@@ -1,6 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getDefaultRouteByRole, useAuth } from '../context/AuthContext'
+import { getDefaultRouteByRole, useAuth } from '@/context/AuthContext'
+import {
+  evaluatePasswordMatch,
+  evaluatePasswordRules,
+  validateRegistrationEmail,
+} from '@/utils/authValidation'
 
 export function useRegisterForm() {
   const { register } = useAuth()
@@ -17,6 +22,25 @@ export function useRegisterForm() {
   const [errorMessage, setErrorMessage] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
+  const emailValidation = useMemo(
+    () => validateRegistrationEmail(form.email, form.role),
+    [form.email, form.role]
+  )
+  const passwordValidation = useMemo(
+    () => evaluatePasswordRules(form.password),
+    [form.password]
+  )
+  const passwordMatch = useMemo(
+    () => evaluatePasswordMatch(form.password, form.password_confirmation),
+    [form.password, form.password_confirmation]
+  )
+
+  const canSubmit =
+    Boolean(form.name.trim()) &&
+    emailValidation.valid &&
+    passwordValidation.isValid &&
+    passwordMatch.matches
+
   const handleChange = (event) => {
     const { name, value } = event.target
     setForm((prev) => ({ ...prev, [name]: value }))
@@ -26,11 +50,18 @@ export function useRegisterForm() {
 
   const handleRoleChange = (role) => {
     setForm((prev) => ({ ...prev, role }))
-    setFieldErrors((prev) => ({ ...prev, role: undefined }))
+    setFieldErrors((prev) => ({ ...prev, role: undefined, email: undefined }))
+    setErrorMessage('')
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+
+    if (!canSubmit) {
+      setErrorMessage('Periksa kembali format email, syarat kata sandi, dan konfirmasi kata sandi Anda.')
+      return
+    }
+
     setSubmitting(true)
     setErrorMessage('')
     setFieldErrors({})
@@ -71,6 +102,10 @@ export function useRegisterForm() {
     submitting,
     errorMessage,
     fieldErrors,
+    emailValidation,
+    passwordValidation,
+    passwordMatch,
+    canSubmit,
     handleChange,
     handleRoleChange,
     handleSubmit,

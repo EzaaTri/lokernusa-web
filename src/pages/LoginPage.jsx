@@ -52,13 +52,13 @@ function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12">
-      <div className="ui-card w-full shadow-stripe-md">
+    <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-md items-center px-4 py-12 sm:py-16">
+      <div className="w-full">
         <div className="text-center">
           <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
             <LogIn className="size-6" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Masuk ke LokerNusa
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
