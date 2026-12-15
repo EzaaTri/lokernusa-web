@@ -5,12 +5,13 @@ import { authService } from '../services/authService'
 const AuthContext = createContext(null)
 
 export function getDefaultRouteByRole(role) {
-  if (role === 'admin') return '/admin/dasbor'
+  if (role === 'super_admin' || role === 'admin') return '/admin/dasbor'
   if (role === 'perusahaan') return '/perusahaan/dasbor'
   return '/'
 }
 
 export function getRoleLabel(role) {
+  if (role === 'super_admin') return 'Super Admin'
   if (role === 'admin') return 'Admin'
   if (role === 'perusahaan') return 'Perusahaan'
   return 'Pelamar'

@@ -109,20 +109,32 @@ function MyApplicationCard({
         </div>
       ) : null}
 
-      {application.portfolio_url ? (
-        <div className="mt-3 flex items-center gap-2 text-xs">
-          <Globe className="h-3.5 w-3.5 text-slate-400" />
-          <a
-            href={application.portfolio_url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
-          >
-            {application.portfolio_url}
-            <ExternalLink className="h-3 w-3" />
-          </a>
-        </div>
-      ) : null}
+      {(() => {
+        const links =
+          application.portfolio_links?.length > 0
+            ? application.portfolio_links
+            : application.portfolio_url
+              ? [{ label: 'Portofolio', url: application.portfolio_url }]
+              : []
+        if (links.length === 0) return null
+        return (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {links.map((link, idx) => (
+              <a
+                key={`${link.url}-${idx}`}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-50"
+              >
+                <Globe className="h-3.5 w-3.5 text-slate-400" />
+                <span>{link.label || 'Tautan'}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+        )
+      })()}
 
       {application.company_notes ? (
         <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-blue-900">

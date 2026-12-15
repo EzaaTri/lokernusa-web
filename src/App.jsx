@@ -8,6 +8,7 @@ import CompanyApplicantsPage from './pages/CompanyApplicantsPage'
 import CompanyDashboardPage from './pages/CompanyDashboardPage'
 import CompanyJobFormPage from './pages/CompanyJobFormPage'
 import HomePage from './pages/HomePage'
+import JobApplyPage from './pages/JobApplyPage'
 import JobDetailPage from './pages/JobDetailPage'
 import JobsPage from './pages/JobsPage'
 import LoginPage from './pages/LoginPage'
@@ -25,6 +26,14 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
           <Route path="/lowongan/:slug" element={<JobDetailPage />} />
+          <Route
+            path="/lowongan/:slug/lamar"
+            element={
+              <ProtectedRoute allowedRoles={['pelamar']}>
+                <JobApplyPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/masuk"
             element={
@@ -100,7 +109,7 @@ function App() {
           <Route
             path="/admin/dasbor"
             element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
                 <AdminDashboardPage />
               </ProtectedRoute>
             }

@@ -83,7 +83,7 @@ function Navbar() {
               </NavLink>
             </>
           ) : null}
-          {isAuthenticated && user?.role === 'admin' ? (
+          {isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') ? (
             <NavLink to="/admin/dasbor" className={navLinkClass}>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" />
@@ -206,7 +206,7 @@ function Navbar() {
                 </NavLink>
               </>
             ) : null}
-            {isAuthenticated && user?.role === 'admin' ? (
+            {isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') ? (
               <NavLink
                 to="/admin/dasbor"
                 className={navLinkClass}

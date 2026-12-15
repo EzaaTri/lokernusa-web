@@ -109,18 +109,24 @@ function ApplicantCard({
               {openingCv ? 'Membuka CV...' : `Buka CV (${application.cv_original_name})`}
             </button>
 
-            {application.portfolio_url ? (
+            {(application.portfolio_links?.length > 0
+              ? application.portfolio_links
+              : application.portfolio_url
+                ? [{ label: 'Portofolio', url: application.portfolio_url }]
+                : []
+            ).map((link, idx) => (
               <a
-                href={application.portfolio_url}
+                key={`${link.url}-${idx}`}
+                href={link.url}
                 target="_blank"
                 rel="noreferrer"
                 className="ui-btn-secondary px-3.5 py-2 text-xs"
               >
                 <Globe className="h-3.5 w-3.5 text-slate-400" />
-                Portofolio
+                {link.label || 'Portofolio'}
                 <ExternalLink className="h-3 w-3" />
               </a>
-            ) : null}
+            ))}
           </div>
         </div>
 

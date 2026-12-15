@@ -61,6 +61,11 @@ export const adminService = {
     return response.data
   },
 
+  async createAdmin(payload) {
+    const response = await api.post('/admin/admins', payload)
+    return response.data
+  },
+
   async toggleUserActive(userId) {
     const response = await api.patch(`/admin/users/${userId}/toggle-active`)
     return response.data

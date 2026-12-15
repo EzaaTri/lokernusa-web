@@ -104,6 +104,7 @@ export function useAdminDashboard() {
 
   return {
     currentUser,
+    isSuperAdmin: currentUser?.role === 'super_admin',
     activeTab,
     loading,
     busyId,
@@ -138,6 +139,7 @@ export function useAdminDashboard() {
     toggleCompanyVerify: (id) => runAction(id, () => adminService.toggleCompanyVerify(id)),
     updateJobStatus: (id, status) => runAction(id, () => adminService.updateJobStatus(id, status)),
     deleteJob: (id) => runAction(id, () => adminService.deleteJob(id)),
+    createAdmin: (payload) => runAction('create-admin', () => adminService.createAdmin(payload)),
     toggleUserActive: (id) => runAction(id, () => adminService.toggleUserActive(id)),
     deleteUser: (id) => runAction(id, () => adminService.deleteUser(id)),
   }

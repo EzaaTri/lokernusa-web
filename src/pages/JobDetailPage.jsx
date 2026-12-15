@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Briefcase, Calendar, CheckCircle2, Clock, MapPin, Wallet } from 'lucide-react'
 import BookmarkButton from '../components/BookmarkButton'
 import CompanyInfoCard from '../components/CompanyInfoCard'
@@ -16,6 +16,8 @@ import {
 
 function JobDetailPage() {
   const { slug } = useParams()
+  const location = useLocation()
+  const appliedSuccess = location.state?.appliedSuccess || ''
 
   const [job, setJob] = useState(null)
   const [relatedJobs, setRelatedJobs] = useState([])
@@ -174,7 +176,7 @@ function JobDetailPage() {
         </div>
 
         <aside className="space-y-6">
-          <JobApplyCard slug={slug} myApplication={myApplication} onApplied={setMyApplication} />
+          <JobApplyCard slug={slug} myApplication={myApplication} appliedSuccess={appliedSuccess} />
           <CompanyInfoCard company={company} />
         </aside>
       </div>

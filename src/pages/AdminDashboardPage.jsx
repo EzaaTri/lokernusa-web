@@ -33,7 +33,7 @@ function AdminDashboardPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Dasbor Admin LokerNusa
+            {state.isSuperAdmin ? 'Dasbor Super Admin LokerNusa' : 'Dasbor Admin LokerNusa'}
           </span>
           <h1 className="page-title mt-3">Halo, {state.currentUser?.name}</h1>
           <p className="page-subtitle">
@@ -122,6 +122,7 @@ function AdminDashboardPage() {
         ) : (
           <AdminUsersTab
             currentUserId={state.currentUser?.id}
+            isSuperAdmin={state.isSuperAdmin}
             users={state.users}
             search={state.userSearch}
             roleFilter={state.userRoleFilter}
@@ -130,6 +131,7 @@ function AdminDashboardPage() {
             onSearchChange={state.setUserSearch}
             onRoleFilterChange={state.setUserRoleFilter}
             onActiveFilterChange={state.setUserActiveFilter}
+            onCreateAdmin={state.createAdmin}
             onToggleActive={state.toggleUserActive}
             onDeleteUser={state.deleteUser}
           />
