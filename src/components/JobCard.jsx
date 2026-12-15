@@ -7,58 +7,45 @@ import {
   getEmploymentTypeLabel,
   getWorkModeLabel,
 } from '../utils/jobFormatters'
+import BookmarkButton from './BookmarkButton'
 
 function JobCard({ job }) {
   const company = job?.company
   const category = job?.category
 
   return (
-    <Link
-      to={`/lowongan/${job.slug}`}
-      className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
-    >
+    <Link to={`/lowongan/${job.slug}`} className="group ui-card-interactive">
       <div>
-        <div className="flex items-start gap-3.5">
-          {company?.logo_url ? (
-            <img
-              src={company.logo_url}
-              alt={company.name}
-              className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1"
-            />
-          ) : (
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-blue-700">
-              {getCompanyInitials(company?.name)}
-            </div>
-          )}
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            {company?.logo_url ? (
+              <img src={company.logo_url} alt={company.name} className="company-logo-img h-12 w-12" />
+            ) : (
+              <div className="company-logo-fallback h-12 w-12 text-sm">
+                {getCompanyInitials(company?.name)}
+              </div>
+            )}
 
-          <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-base font-semibold text-slate-900 transition group-hover:text-blue-600">
-              {job.title}
-            </h3>
-            <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-              <span className="truncate">{company?.name || 'Perusahaan'}</span>
-              {company?.is_verified ? (
-                <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-blue-600"
-                  title="Perusahaan Terverifikasi"
-                />
-              ) : null}
+            <div className="min-w-0 flex-1">
+              <h3 className="line-clamp-2 text-base font-semibold text-slate-900 transition group-hover:text-blue-600">
+                {job.title}
+              </h3>
+              <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+                <span className="truncate">{company?.name || 'Perusahaan'}</span>
+                {company?.is_verified ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-600" title="Perusahaan Terverifikasi" />
+                ) : null}
+              </div>
             </div>
           </div>
+
+          <BookmarkButton slug={job.slug} initialSaved={job.is_saved} variant="icon" />
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {category?.name ? (
-            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
-              {category.name}
-            </span>
-          ) : null}
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-            {getEmploymentTypeLabel(job.employment_type)}
-          </span>
-          <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-            {getWorkModeLabel(job.work_mode)}
-          </span>
+          {category?.name ? <span className="ui-badge-blue">{category.name}</span> : null}
+          <span className="ui-badge-slate">{getEmploymentTypeLabel(job.employment_type)}</span>
+          <span className="ui-badge-emerald">{getWorkModeLabel(job.work_mode)}</span>
         </div>
 
         <div className="mt-4 space-y-2 text-sm text-slate-600">

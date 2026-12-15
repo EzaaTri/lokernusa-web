@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Briefcase, Building2, FileText, LogOut, Menu, ShieldCheck, User, Users, X } from 'lucide-react'
+import { Bookmark, Briefcase, Building2, FileText, LogOut, Menu, ShieldCheck, User, Users, X } from 'lucide-react'
 import { getRoleLabel, useAuth } from '../context/AuthContext'
 
 function Navbar() {
@@ -52,12 +52,20 @@ function Navbar() {
             Lowongan
           </NavLink>
           {isAuthenticated && user?.role === 'pelamar' ? (
-            <NavLink to="/lamaran-saya" className={navLinkClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <FileText className="h-4 w-4" />
-                Lamaran Saya
-              </span>
-            </NavLink>
+            <>
+              <NavLink to="/lamaran-saya" className={navLinkClass}>
+                <span className="inline-flex items-center gap-1.5">
+                  <FileText className="h-4 w-4" />
+                  Lamaran Saya
+                </span>
+              </NavLink>
+              <NavLink to="/lowongan-tersimpan" className={navLinkClass}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Bookmark className="h-4 w-4" />
+                  Tersimpan
+                </span>
+              </NavLink>
+            </>
           ) : null}
           {isAuthenticated && user?.role === 'perusahaan' ? (
             <>
@@ -163,13 +171,22 @@ function Navbar() {
               Lowongan
             </NavLink>
             {isAuthenticated && user?.role === 'pelamar' ? (
-              <NavLink
-                to="/lamaran-saya"
-                className={navLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
-                Lamaran Saya
-              </NavLink>
+              <>
+                <NavLink
+                  to="/lamaran-saya"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Lamaran Saya
+                </NavLink>
+                <NavLink
+                  to="/lowongan-tersimpan"
+                  className={navLinkClass}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Lowongan Tersimpan
+                </NavLink>
+              </>
             ) : null}
             {isAuthenticated && user?.role === 'perusahaan' ? (
               <>

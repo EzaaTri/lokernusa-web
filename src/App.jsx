@@ -14,6 +14,7 @@ import LoginPage from './pages/LoginPage'
 import MyApplicationsPage from './pages/MyApplicationsPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
+import SavedJobsPage from './pages/SavedJobsPage'
 
 function App() {
   return (
@@ -53,6 +54,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['pelamar']}>
                 <MyApplicationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lowongan-tersimpan"
+            element={
+              <ProtectedRoute allowedRoles={['pelamar']}>
+                <SavedJobsPage />
               </ProtectedRoute>
             }
           />

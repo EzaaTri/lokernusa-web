@@ -1,0 +1,215 @@
+import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { authService } from '../services/authService'
+
+export function useProfileForm() {
+  const { user, setUser } = useAuth()
+  const avatarInputRef = useRef(null)
+  const companyLogoInputRef = useRef(null)
+
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    city: '',
+    bio: '',
+    company_name: '',
+    company_industry: '',
+    company_location: '',
+    company_website: '',
+    company_description: '',
+  })
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState('')
+  const [removeAvatar, setRemoveAvatar] = useState(false)
+
+  const [companyLogoFile, setCompanyLogoFile] = useState(null)
+  const [companyLogoPreview, setCompanyLogoPreview] = useState('')
+  const [removeCompanyLogo, setRemoveCompanyLogo] = useState(false)
+
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [profileMessage, setProfileMessage] = useState('')
+  const [profileError, setProfileError] = useState('')
+  const [profileFieldErrors, setProfileFieldErrors] = useState({})
+
+  const [passwordForm, setPasswordForm] = useState({
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+  })
+  const [savingPassword, setSavingPassword] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState({})
+
+  useEffect(() => {
+    if (!user) return
+    setProfileForm({
+      name: user.name || '',
+      phone: user.phone || '',
+      city: user.city || '',
+      bio: user.bio || '',
+      company_name: user.company?.name || '',
+      company_industry: user.company?.industry || '',
+      company_location: user.company?.location || '',
+      company_website: user.company?.website || '',
+      company_description: user.company?.description || '',
+    })
+    setAvatarPreview(user.avatar_url || '')
+    setAvatarFile(null)
+    setRemoveAvatar(false)
+    setCompanyLogoPreview(user.company?.logo_url || '')
+    setCompanyLogoFile(null)
+    setRemoveCompanyLogo(false)
+  }, [user])
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview.startsWith('blob:')) URL.revokeObjectURL(avatarPreview)
+    }
+  }, [avatarPreview])
+
+  useEffect(() => {
+    return () => {
+      if (companyLogoPreview.startsWith('blob:')) URL.revokeObjectURL(companyLogoPreview)
+    }
+  }, [companyLogoPreview])
+
+  const handleProfileChange = (event) => {
+    const { name, value } = event.target
+    setProfileForm((prev) => ({ ...prev, [name]: value }))
+    setProfileFieldErrors((prev) => ({ ...prev, [name]: undefined }))
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleAvatarSelect = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (avatarPreview.startsWith('blob:')) URL.revokeObjectURL(avatarPreview)
+    setAvatarFile(file)
+    setAvatarPreview(URL.createObjectURL(file))
+    setRemoveAvatar(false)
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleRemoveAvatar = () => {
+    if (avatarPreview.startsWith('blob:')) URL.revokeObjectURL(avatarPreview)
+    setAvatarFile(null)
+    setAvatarPreview('')
+    setRemoveAvatar(true)
+    if (avatarInputRef.current) avatarInputRef.current.value = ''
+  }
+
+  const handleCompanyLogoSelect = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (companyLogoPreview.startsWith('blob:')) URL.revokeObjectURL(companyLogoPreview)
+    setCompanyLogoFile(file)
+    setCompanyLogoPreview(URL.createObjectURL(file))
+    setRemoveCompanyLogo(false)
+    setProfileMessage('')
+    setProfileError('')
+  }
+
+  const handleRemoveCompanyLogo = () => {
+    if (companyLogoPreview.startsWith('blob:')) URL.revokeObjectURL(companyLogoPreview)
+    setCompanyLogoFile(null)
+    setCompanyLogoPreview('')
+    setRemoveCompanyLogo(true)
+    if (companyLogoInputRef.current) companyLogoInputRef.current.value = ''
+  }
+
+  const handleProfileSubmit = async (event) => {
+    event.preventDefault()
+    setSavingProfile(true)
+    setProfileMessage('')
+    setProfileError('')
+    setProfileFieldErrors({})
+
+    const formData = new FormData()
+    formData.append('name', profileForm.name)
+    formData.append('phone', profileForm.phone)
+    formData.append('city', profileForm.city)
+    formData.append('bio', profileForm.bio)
+
+    if (avatarFile) formData.append('avatar', avatarFile)
+    else if (removeAvatar) formData.append('remove_avatar', '1')
+
+    if (user?.role === 'perusahaan') {
+      formData.append('company_name', profileForm.company_name)
+      formData.append('company_industry', profileForm.company_industry)
+      formData.append('company_location', profileForm.company_location)
+      formData.append('company_website', profileForm.company_website)
+      formData.append('company_description', profileForm.company_description)
+      if (companyLogoFile) formData.append('company_logo', companyLogoFile)
+      else if (removeCompanyLogo) formData.append('remove_company_logo', '1')
+    }
+
+    try {
+      const data = await authService.updateProfile(formData)
+      setUser(data.user)
+      setProfileMessage(data.message || 'Profil berhasil diperbarui.')
+    } catch (error) {
+      const res = error.response?.data
+      setProfileFieldErrors(res?.errors || {})
+      setProfileError(res?.message || 'Gagal memperbarui profil.')
+    } finally {
+      setSavingProfile(false)
+    }
+  }
+
+  const handlePasswordChange = (event) => {
+    const { name, value } = event.target
+    setPasswordForm((prev) => ({ ...prev, [name]: value }))
+    setPasswordFieldErrors((prev) => ({ ...prev, [name]: undefined }))
+    setPasswordMessage('')
+    setPasswordError('')
+  }
+
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault()
+    setSavingPassword(true)
+    setPasswordMessage('')
+    setPasswordError('')
+    setPasswordFieldErrors({})
+
+    try {
+      const data = await authService.updatePassword(passwordForm)
+      setPasswordMessage(data.message || 'Kata sandi berhasil diperbarui.')
+      setPasswordForm({ current_password: '', password: '', password_confirmation: '' })
+    } catch (error) {
+      const res = error.response?.data
+      setPasswordFieldErrors(res?.errors || {})
+      setPasswordError(res?.message || 'Gagal memperbarui kata sandi.')
+    } finally {
+      setSavingPassword(false)
+    }
+  }
+
+  return {
+    user,
+    avatarInputRef,
+    companyLogoInputRef,
+    profileForm,
+    avatarPreview,
+    companyLogoPreview,
+    savingProfile,
+    profileMessage,
+    profileError,
+    profileFieldErrors,
+    passwordForm,
+    savingPassword,
+    passwordMessage,
+    passwordError,
+    passwordFieldErrors,
+    handleProfileChange,
+    handleAvatarSelect,
+    handleRemoveAvatar,
+    handleCompanyLogoSelect,
+    handleRemoveCompanyLogo,
+    handleProfileSubmit,
+    handlePasswordChange,
+    handlePasswordSubmit,
+  }
+}
