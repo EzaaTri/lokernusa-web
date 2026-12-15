@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/Footer'
 import GuestRoute from './components/GuestRoute'
 import Navbar from './components/Navbar'
@@ -34,15 +34,22 @@ function PageFallback() {
   )
 }
 
-function App() {
+function isDashboardPathname(pathname) {
   return (
-    <AuthProvider>
-      <NotificationProvider>
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <Navbar />
-          <div className="flex-1">
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
+    pathname === '/admin/dasbor' ||
+    pathname === '/perusahaan/dasbor' ||
+    pathname === '/perusahaan/pelamar' ||
+    pathname.startsWith('/perusahaan/lowongan/')
+  )
+}
+
+function AppShell() {
+  const { pathname } = useLocation()
+  const hidePublicChrome = isDashboardPathname(pathname)
+
+  const routesElement = (
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/lowongan" element={<JobsPage />} />
           <Route path="/perusahaan/:slug" element={<CompanyPublicProfilePage />} />
@@ -168,11 +175,28 @@ function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-          </div>
-          <Footer />
-        </div>
+      </Routes>
+    </Suspense>
+  )
+
+  if (hidePublicChrome) {
+    return routesElement
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Navbar />
+      <div className="flex-1">{routesElement}</div>
+      <Footer />
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <NotificationProvider>
+        <AppShell />
       </NotificationProvider>
     </AuthProvider>
   )
