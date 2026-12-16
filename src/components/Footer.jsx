@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Briefcase } from 'lucide-react'
+import BrandLogo from '@/components/BrandLogo'
 import { Separator } from '@/components/ui/separator'
 import { useAuth } from '@/context/AuthContext'
 
@@ -12,13 +12,8 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="flex flex-col gap-3.5 md:col-span-5">
-            <Link to="/" className="flex w-fit items-center gap-2.5">
-              <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-deep text-primary-foreground shadow-stripe-sm">
-                <Briefcase className="size-4" />
-              </div>
-              <span className="font-display text-xl font-bold tracking-tight text-foreground">
-                Loker<span className="text-primary">Nusa</span>
-              </span>
+            <Link to="/" className="flex w-fit items-center">
+              <BrandLogo iconClassName="size-9" textClassName="text-xl" />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Portal lowongan pekerjaan Indonesia yang menghubungkan talenta dengan perusahaan terpercaya secara cepat, transparan, dan terstruktur.

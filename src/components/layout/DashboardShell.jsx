@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Briefcase, ExternalLink, LogOut, Menu, X } from 'lucide-react'
+import { ExternalLink, LogOut, Menu, X } from 'lucide-react'
+import BrandLogo from '@/components/BrandLogo'
 import NotificationBell from '@/components/NotificationBell'
 import { Separator } from '@/components/ui/separator'
 import { getRoleLabel, useAuth } from '@/context/AuthContext'
@@ -107,16 +108,8 @@ function DashboardShell({
   const sidebarContent = (
     <div className="flex h-full flex-col bg-background">
       <div className="flex items-center justify-between gap-2 border-b border-border/80 px-5 py-4">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-deep text-primary-foreground shadow-stripe-sm">
-            <Briefcase className="size-4" />
-          </div>
-          <div className="flex flex-col leading-tight">
-            <span className="font-display text-lg font-bold tracking-tight text-foreground">
-              Loker<span className="text-primary">Nusa</span>
-            </span>
-            <span className="text-[11px] font-medium text-muted-foreground">{areaLabel}</span>
-          </div>
+        <Link to="/" className="flex items-center">
+          <BrandLogo iconClassName="size-9" textClassName="text-lg" subtitle={areaLabel} />
         </Link>
 
         <button

@@ -3,7 +3,6 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   Bell,
   Bookmark,
-  Briefcase,
   Building2,
   ChevronDown,
   FileText,
@@ -15,6 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import BrandLogo from '@/components/BrandLogo'
 import { buttonVariants } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { getRoleLabel, useAuth } from '@/context/AuthContext'
@@ -78,13 +78,8 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-gradient-to-br from-primary to-primary-deep text-primary-foreground shadow-stripe-sm">
-            <Briefcase className="size-4" />
-          </div>
-          <span className="font-display text-xl font-bold tracking-tight text-foreground">
-            Loker<span className="text-primary">Nusa</span>
-          </span>
+        <Link to="/" className="flex items-center">
+          <BrandLogo iconClassName="size-9" textClassName="text-xl" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
