@@ -143,7 +143,7 @@ function DashboardShell({
           <div className="flex flex-col gap-1">
             <Separator className="mb-3" />
             <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-              Akun & Portal
+              Akun & Pengaturan
             </p>
             <nav className="flex flex-col gap-1" aria-label="Tautan tambahan">
               {secondaryItems.map(renderNavItem)}

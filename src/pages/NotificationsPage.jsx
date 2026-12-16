@@ -129,7 +129,7 @@ function NotificationsPage() {
         <div>
           <h1 className="page-title">Notifikasi</h1>
           <p className="page-subtitle">
-            Pantau pembaruan lamaran, jadwal wawancara, verifikasi perusahaan, dan moderasi lowongan.
+            Pantau pembaruan lamaran, jadwal wawancara, verifikasi perusahaan, dan status lowongan.
           </p>
         </div>
 

@@ -94,7 +94,7 @@ function AdminUsersTab({
               onChange={(e) => onRoleFilterChange(e.target.value)}
               className="ui-input w-auto py-2"
             >
-              <option value="">Semua Peran</option>
+              <option value="">Semua Jenis Akun</option>
               <option value="pelamar">Pelamar</option>
               <option value="perusahaan">Perusahaan</option>
               <option value="admin">Admin</option>
@@ -253,7 +253,7 @@ function AdminUsersTab({
                   maxLength={500}
                   value={deleteReason}
                   onChange={(event) => setDeleteReason(event.target.value)}
-                  placeholder="Contoh: Pelanggaran ketentuan penggunaan portal atau permintaan penghapusan akun."
+                  placeholder="Contoh: Pelanggaran ketentuan LokerNusa atau permintaan penghapusan akun."
                   className="ui-input mt-1.5"
                 />
                 <p className="mt-1 text-[11px] text-muted-foreground">

@@ -68,7 +68,7 @@ function AdminOverviewTab({ overview, onNavigateTab }) {
       </div>
 
       <TrendChart
-        title="Tren Pertumbuhan Portal"
+        title="Statistik Aktivitas Bulanan"
         subtitle="Perkembangan lowongan baru, lamaran masuk, dan pendaftaran pengguna selama 6 bulan terakhir."
         data={monthlyTrends}
         series={[

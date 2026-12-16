@@ -85,7 +85,7 @@ function CompanyJobFormPage() {
                 </h2>
               </div>
               <p className="text-sm text-body-ink">
-                Profil dan dokumen legalitas perusahaan Anda sudah lengkap dan sedang dalam antrean peninjauan Admin. Anda akan menerima notifikasi real-time segera setelah akun perusahaan diverifikasi dan diizinkan memasang lowongan.
+                Profil dan dokumen legalitas perusahaan Anda sudah lengkap dan sedang ditinjau oleh Admin. Anda akan menerima notifikasi langsung segera setelah akun perusahaan diverifikasi dan diizinkan memasang lowongan.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link to="/perusahaan/dasbor" className="ui-btn-primary">

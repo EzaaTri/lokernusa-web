@@ -46,7 +46,7 @@ function CompanyApplicantsPage() {
             onClick={state.handleExportCsv}
           >
             <Download data-icon="inline-start" />
-            <span>{state.exportingCsv ? 'Mengekspor...' : 'Ekspor CSV'}</span>
+            <span>{state.exportingCsv ? 'Mengunduh...' : 'Unduh CSV'}</span>
           </Button>
         </div>
       }

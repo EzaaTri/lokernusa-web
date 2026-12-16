@@ -27,11 +27,11 @@ const TABS = [
 ]
 
 const TAB_DESCRIPTIONS = {
-  overview: 'Pantau statistik utama portal LokerNusa dan aktivitas terbaru.',
-  categories: 'Tambah, ubah, atau hapus kategori pekerjaan yang tampil di portal.',
-  companies: 'Verifikasi profil perusahaan agar mendapat lencana terpercaya.',
-  jobs: 'Moderasi lowongan yang tayang, ubah status, atau hapus lowongan bermasalah.',
-  users: 'Kelola akun pelamar, perusahaan, dan hak akses admin.',
+  overview: 'Pantau ringkasan data LokerNusa dan aktivitas terbaru.',
+  categories: 'Tambah, ubah, atau hapus kategori pekerjaan yang tampil di LokerNusa.',
+  companies: 'Verifikasi profil perusahaan agar mendapat tanda terverifikasi.',
+  jobs: 'Tinjau lowongan yang tayang, ubah status, atau hapus lowongan yang melanggar aturan.',
+  users: 'Kelola akun pelamar, perusahaan, dan akses admin.',
 }
 
 function AdminDashboardPage() {

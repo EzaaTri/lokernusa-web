@@ -23,7 +23,7 @@ function AdminJobsTab({
     <section className="ui-card-compact p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Moderasi Lowongan Pekerjaan</h2>
+          <h2 className="text-base font-bold text-slate-900">Kelola Lowongan Pekerjaan</h2>
           <p className="text-xs text-slate-500">
             Ubah status tayang lowongan dari seluruh perusahaan atau hapus lowongan yang melanggar.
           </p>

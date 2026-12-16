@@ -174,7 +174,7 @@ function CompanyDashboardPage() {
         </div>
 
         <TrendChart
-          title="Tren Aktivitas Rekrutmen"
+          title="Statistik Rekrutmen Bulanan"
           subtitle="Jumlah lowongan dibuat dan lamaran masuk selama 6 bulan terakhir."
           data={state.monthlyTrends}
           series={[

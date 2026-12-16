@@ -45,7 +45,7 @@ function JobApplyCard({ slug, myApplication, appliedSuccess = '' }) {
         </div>
       ) : user?.role !== 'pelamar' ? (
         <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-          Fitur mengirim lamaran hanya tersedia untuk akun dengan peran Pelamar.
+          Fitur mengirim lamaran hanya tersedia untuk akun Pelamar.
         </div>
       ) : myApplication ? (
         <div className="mt-4 space-y-3">
