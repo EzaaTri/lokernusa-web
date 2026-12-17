@@ -10,11 +10,64 @@ let activeChannelName = ''
 let activeChannel = null
 const notificationListeners = new Set()
 
+function createEchoConfig(token) {
+  const driver = (import.meta.env.VITE_BROADCAST_DRIVER || 'reverb').toLowerCase()
+  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(
+    /\/$/,
+    ''
+  )
+
+  const authConfig = {
+    authEndpoint: `${apiBaseUrl}/broadcasting/auth`,
+    auth: {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    },
+  }
+
+  if (driver === 'pusher') {
+    const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY
+    const pusherCluster = import.meta.env.VITE_PUSHER_CLUSTER || 'ap1'
+    if (!pusherKey) {
+      return null
+    }
+
+    return {
+      broadcaster: 'pusher',
+      key: pusherKey,
+      cluster: pusherCluster,
+      forceTLS: true,
+      ...authConfig,
+    }
+  }
+
+  const reverbKey = import.meta.env.VITE_REVERB_APP_KEY
+  if (!reverbKey) {
+    return null
+  }
+
+  const scheme = import.meta.env.VITE_REVERB_SCHEME || 'http'
+  const host = import.meta.env.VITE_REVERB_HOST || '127.0.0.1'
+  const port = Number(import.meta.env.VITE_REVERB_PORT || (scheme === 'https' ? 443 : 8080))
+  const forceTLS = scheme === 'https'
+
+  return {
+    broadcaster: 'reverb',
+    key: reverbKey,
+    wsHost: host,
+    wsPort: port,
+    wssPort: port,
+    forceTLS,
+    enabledTransports: ['ws', 'wss'],
+    ...authConfig,
+  }
+}
+
 export function getEcho(explicitToken) {
   const token = explicitToken || localStorage.getItem(TOKEN_KEY) || ''
-  const appKey = import.meta.env.VITE_REVERB_APP_KEY
-
-  if (!token || !appKey) {
+  if (!token) {
     disconnectEcho()
     return null
   }
@@ -25,32 +78,12 @@ export function getEcho(explicitToken) {
 
   disconnectEcho()
 
-  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(
-    /\/$/,
-    ''
-  )
-  const scheme = import.meta.env.VITE_REVERB_SCHEME || 'http'
-  const host = import.meta.env.VITE_REVERB_HOST || '127.0.0.1'
-  const port = Number(import.meta.env.VITE_REVERB_PORT || (scheme === 'https' ? 443 : 8080))
-  const forceTLS = scheme === 'https'
+  const config = createEchoConfig(token)
+  if (!config) {
+    return null
+  }
 
-  echoInstance = new Echo({
-    broadcaster: 'reverb',
-    key: appKey,
-    wsHost: host,
-    wsPort: port,
-    wssPort: port,
-    forceTLS,
-    enabledTransports: ['ws', 'wss'],
-    authEndpoint: `${apiBaseUrl}/broadcasting/auth`,
-    auth: {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      },
-    },
-  })
-
+  echoInstance = new Echo(config)
   activeToken = token
   return echoInstance
 }
